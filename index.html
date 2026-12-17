@@ -87,6 +87,20 @@
   .btn2 { display: block; width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); font-weight: 700; margin-top: 12px; }
   .err { background: var(--crab-soft); color: var(--crab); border-left: 4px solid var(--crab); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-weight: 700; }
   .hide { display: none !important; }
+  #pad { position:fixed; left:0; right:0; bottom:0; z-index:20; background:#fff; border-top:2px solid var(--navy); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 20px rgba(0,0,0,.15); }
+  #pad .padTop { display:flex; align-items:center; gap:8px; max-width:612px; margin:0 auto 6px; }
+  #pad .padTop b { font-family:var(--serif); font-size:24px; color:var(--navy); }
+  #pad .padTop span { color:var(--slate); font-size:14px; }
+  #pad .padTop button { margin-left:auto; border:1.5px solid var(--line); background:var(--ice); border-radius:999px; padding:6px 14px; font-weight:700; }
+  #pad .quick { display:flex; gap:6px; max-width:612px; margin:0 auto 6px; }
+  #pad .quick button { flex:1; height:44px; border-radius:8px; border:1.5px solid var(--navy); background:#eef3f6; color:var(--navy); font-size:18px; font-weight:700; }
+  #pad .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-width:612px; margin:0 auto; }
+  #pad .keys button { height:56px; border-radius:10px; border:1.5px solid var(--line); background:var(--white); font-size:24px; font-weight:700; color:var(--ink); }
+  #pad .keys button:active { background:var(--ice); }
+  #pad .keys .next { grid-row:span 2; height:auto; background:var(--navy); color:#fff; font-size:20px; border-color:var(--navy); }
+  #pad .keys .def { color:var(--crab); font-size:18px; }
+  body.padOn main { padding-bottom:430px; }
+  body.padOn .bar { display:none; }
 </style>
 </head>
 <body>
@@ -98,6 +112,7 @@
   </div>
 </header>
 <main id="main"><div class="center">讀取中…</div></main>
+<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
 <div class="bar hide" id="bar"><button id="submit" type="button">送出</button></div>
 
 <script>
@@ -201,6 +216,8 @@ function tempOf(id) {
   var n = Number(raw);
   if (!isFinite(n)) return NaN;
   if (raw.charAt(0) === '-') return Math.round(n * 10) / 10;
+  if (raw.charAt(0) === '+') return Math.round(Math.abs(n) * 10) / 10;
+  if (/^\d{3}$/.test(raw) && Number(raw) > 60) n = Number(raw) / 10;
   return Math.round(S.signs[id] * Math.abs(n) * 10) / 10;
 }
 
@@ -257,7 +274,7 @@ function render() {
     h += '<div class="row" id="row' + i + '"><div class="line">' +
       '<div class="name"><b>' + esc(e.id) + '</b><small>標準 ' + fmt(e.std) + '°C</small></div>' +
       '<button type="button" class="sign" data-sign="' + i + '">' + (S.signs[e.id] < 0 ? '−' : '+') + '</button>' +
-      '<input class="temp" data-temp="' + i + '" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="' + Math.abs(e.std) + '" value="' + esc(S.vals[e.id]) + '">' +
+      '<input class="temp" data-temp="' + i + '" readonly inputmode="none" autocomplete="off" placeholder="' + Math.abs(e.std) + '" value="' + esc(S.vals[e.id]) + '">' +
 
       '<span class="unit">°C</span><button type="button" class="defrost' + (S.notes[e.id] === '正在除霜' ? ' on' : '') + '" data-defrost="' + i + '">除霜</button></div>' +
       (f ? '<div class="prev">已記錄 ' + fmt(f.temp) + '°C・' + esc(f.checker) + ' ' + esc(f.at) + '（改數字再送出會更新）</div>' : '') +
@@ -373,7 +390,7 @@ document.addEventListener('input', function (ev) {
   var t = ev.target;
   if (t.hasAttribute('data-temp')) {
     var i = Number(t.getAttribute('data-temp'));
-    S.vals[S.init.equipment[i].id] = t.value; S.touched[S.init.equipment[i].id] = true; saveDraft(); paintRow(i); updateBar();
+    S.vals[S.init.equipment[i].id] = t.value; S.touched[S.init.equipment[i].id] = true; saveDraft(); updateBar(); clearTimeout(S._pt); S._pt = setTimeout(function () { paintRow(i); }, 600);
   } else if (t.hasAttribute('data-note')) {
     var j = Number(t.getAttribute('data-note'));
     S.notes[S.init.equipment[j].id] = t.value; S.touched[S.init.equipment[j].id] = true; saveDraft(); paintRow(j); updateBar();
@@ -428,6 +445,68 @@ function showResult(r) {
   $('main').innerHTML = h; $('bar').classList.add('hide'); window.scrollTo(0, 0);
   $('again').onclick = function () { $('main').innerHTML = '<div class="center">讀取中…</div>'; load(); };
 }
+
+
+var PAD = { i: -1 };
+function padOpen(i) {
+  PAD.i = i;
+  var e = S.init.equipment[i];
+  $('padName').textContent = e.id;
+  $('padStd').textContent = '標準 ' + fmt(e.std) + '°C　目前 ' + (S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] : '未填');
+  var base = e.std, qs = [];
+  for (var k = -3; k <= 2; k++) qs.push(base + k);
+  $('padQuick').innerHTML = qs.map(function (q) { return '<button type="button" data-quick="' + q + '">' + fmt(q) + '</button>'; }).join('');
+  var keys = ['7','8','9','⌫','4','5','6','除霜','1','2','3','NEXT','±','0','.','CLEAR'];
+  $('padKeys').innerHTML = keys.map(function (k) {
+    if (k === 'NEXT') return '<button type="button" class="next" data-key="next">下一台 ↵</button>';
+    if (k === 'CLEAR') return '<button type="button" data-key="clear" style="font-size:16px">清除</button>';
+    return '<button type="button" data-key="' + k + '"' + (k === '除霜' ? ' class="def"' : '') + '>' + k + '</button>';
+  }).join('');
+  $('pad').classList.remove('hide'); document.body.classList.add('padOn');
+}
+function padClose() { $('pad').classList.add('hide'); document.body.classList.remove('padOn'); PAD.i = -1; }
+function padSet(val, sign) {
+  var e = S.init.equipment[PAD.i];
+  S.vals[e.id] = val; if (sign) S.signs[e.id] = sign;
+  S.touched[e.id] = true; saveDraft();
+  var inp = document.querySelector('[data-temp="' + PAD.i + '"]'); if (inp) inp.value = val;
+  var sb = document.querySelector('[data-sign="' + PAD.i + '"]'); if (sb) sb.textContent = S.signs[e.id] < 0 ? '−' : '+';
+  updateBar(); padOpen(PAD.i);
+}
+function padNext() {
+  paintRow(PAD.i);
+  var n = PAD.i + 1;
+  if (n >= S.init.equipment.length) { padClose(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return; }
+  var inp = document.querySelector('[data-temp="' + n + '"]');
+  inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); padOpen(n);
+}
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('button'); if (!t) return;
+  if (t.id === 'padClose') { paintRow(PAD.i); padClose(); return; }
+  if (t.hasAttribute('data-quick')) {
+    var q = Number(t.getAttribute('data-quick'));
+    padSet(String(Math.abs(q)), q < 0 ? -1 : 1); padNext(); return;
+  }
+  if (!t.hasAttribute('data-key')) return;
+  var k = t.getAttribute('data-key'), e = S.init.equipment[PAD.i], cur = String(S.vals[e.id] || '');
+  if (k === 'next') { padNext(); return; }
+  if (k === '⌫') { padSet(cur.slice(0, -1)); return; }
+  if (k === 'clear') { padSet(''); return; }
+  if (k === '±') { padSet(cur, -S.signs[e.id]); return; }
+  if (k === '除霜') {
+    S.notes[e.id] = '正在除霜'; S.touched[e.id] = true; saveDraft();
+    var nb = document.querySelector('[data-note="' + PAD.i + '"]'); if (nb) nb.value = '正在除霜';
+    paintRow(PAD.i); updateBar(); padNext(); return;
+  }
+  if (k === '.') { if (cur.indexOf('.') < 0) padSet((cur || '0') + '.'); return; }
+  padSet(cur + k);
+});
+document.addEventListener('focusin', function (ev) {
+  if (ev.target.hasAttribute && ev.target.hasAttribute('data-temp')) padOpen(Number(ev.target.getAttribute('data-temp')));
+});
+document.addEventListener('click', function (ev) {
+  if (ev.target.hasAttribute && ev.target.hasAttribute('data-temp')) padOpen(Number(ev.target.getAttribute('data-temp')));
+});
 
 load();
 </script>
