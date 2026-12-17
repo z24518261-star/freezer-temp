@@ -479,7 +479,7 @@ function padOpen(i) {
   }).join('');
   $('pad').classList.remove('hide'); document.body.classList.add('padOn');
   document.querySelectorAll('.row.cur').forEach(function (r) { r.classList.remove('cur'); });
-  var row = $('row' + i); if (row) { row.classList.add('cur'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  var row = $('row' + i); if (row) { row.classList.add('cur'); setTimeout(function(){ var r=row.getBoundingClientRect(); var padH=$('pad').offsetHeight; var target=(window.innerHeight-padH)/2-r.height/2; window.scrollBy({top:r.top-target,behavior:'smooth'}); },60); }
 }
 function padClose() { $('pad').classList.add('hide'); document.body.classList.remove('padOn'); PAD.i = -1; }
 function padSet(val, sign) {
