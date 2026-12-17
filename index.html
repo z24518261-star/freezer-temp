@@ -461,8 +461,9 @@ function showResult(r) {
 }
 
 
-var PAD = { i: -1 };
+var PAD = { i: -1, fresh: true };
 function padOpen(i) {
+  if (PAD.i !== i) PAD.fresh = true;
   PAD.i = i;
   var e = S.init.equipment[i];
   $('padName').textContent = e.id;
@@ -514,8 +515,8 @@ document.addEventListener('click', function (ev) {
     var nb = document.querySelector('[data-note="' + PAD.i + '"]'); if (nb) nb.value = '正在除霜';
     paintRow(PAD.i); updateBar(); padNext(); return;
   }
-  if (k === '.') { if (cur.indexOf('.') < 0) padSet((cur || '0') + '.'); return; }
-  padSet(cur + k);
+  if (k === '.') { if (PAD.fresh) { padSet('0.'); PAD.fresh = false; } else if (cur.indexOf('.') < 0) padSet((cur || '0') + '.'); return; }
+  padSet(PAD.fresh ? k : cur + k); PAD.fresh = false;
 });
 document.addEventListener('focusin', function (ev) {
   if (ev.target.hasAttribute && ev.target.hasAttribute('data-temp')) padOpen(Number(ev.target.getAttribute('data-temp')));
