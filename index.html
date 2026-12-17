@@ -81,6 +81,7 @@
   .result .body { padding: 16px; }
   .result ul { margin: 8px 0 12px; padding-left: 20px; }
   .result li { margin-bottom: 4px; }
+  .jump { margin-left:auto; border:1.5px solid var(--navy); background:var(--white); color:var(--navy); border-radius:999px; padding:4px 12px; font-weight:700; }
   .btn2 { display: block; width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); font-weight: 700; margin-top: 12px; }
   .err { background: var(--crab-soft); color: var(--crab); border-left: 4px solid var(--crab); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-weight: 700; }
   .hide { display: none !important; }
@@ -163,7 +164,20 @@ function resetInputs() {
       S.notes[e.id] = '';
     }
   });
+  try {
+    var dr = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+    if (dr) S.init.equipment.forEach(function (e) {
+      if (dr.touched && dr.touched[e.id] && !S.orig[e.id]) {
+        S.vals[e.id] = dr.vals[e.id]; S.signs[e.id] = dr.signs[e.id];
+        S.notes[e.id] = dr.notes[e.id] || ''; S.touched[e.id] = true;
+      }
+    });
+  } catch (e) {}
 }
+
+function draftKey() { return 'temp_draft_' + (S.init ? S.init.today : '') + '_' + S.slot; }
+function saveDraft() { try { localStorage.setItem(draftKey(), JSON.stringify({ vals: S.vals, signs: S.signs, notes: S.notes, touched: S.touched })); } catch (e) {} }
+function clearDraft() { try { localStorage.removeItem(draftKey()); } catch (e) {} }
 
 function tempOf(id) {
   var raw = String(S.vals[id] || '').replace('−', '-').trim();
@@ -217,7 +231,7 @@ function render() {
   h += '<input class="txt hide" id="otherName" placeholder="打你的名字" maxlength="20" style="margin-top:8px"></div>';
   S.names = names;
 
-  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span></div><div class="meter"><i id="meter"></i></div>';
+  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div>'<div class="meter"><i id="meter"></i></div>';
   var lastGroup = '';
   d.equipment.forEach(function (e, i) {
     if (e.group !== lastGroup) { h += '<div class="group">' + esc(e.group) + '</div>'; lastGroup = e.group; }
@@ -238,6 +252,16 @@ function render() {
   });
   $('main').innerHTML = h;
   $('bar').classList.remove('hide');
+  var jm = document.getElementById('jumpMiss');
+  if (jm) jm.onclick = function () {
+    for (var i = 0; i < S.init.equipment.length; i++) {
+      if (check(S.init.equipment[i].id).kind === 'empty') {
+        var inp = document.querySelector('[data-temp="' + i + '"]');
+        inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus(); return;
+      }
+    }
+    alert('全部都填了');
+  };
   d.equipment.forEach(function (e, i) { paintRow(i); });
   updateBar();
 }
@@ -285,30 +309,40 @@ document.addEventListener('click', function (ev) {
     S.signs[sid] = nv < 0 ? -1 : 1; S.vals[sid] = String(Math.abs(nv)); S.touched[sid] = true;
     document.querySelector('[data-temp="' + si + '"]').value = S.vals[sid];
     document.querySelector('[data-sign="' + si + '"]').textContent = S.signs[sid] < 0 ? '−' : '+';
-    paintRow(si); updateBar(); return;
+    saveDraft(); paintRow(si); updateBar(); return;
   }
   if (t.hasAttribute('data-sign')) {
     var i = Number(t.getAttribute('data-sign')); var id = S.init.equipment[i].id;
-    S.signs[id] = -S.signs[id]; S.touched[id] = true; t.textContent = S.signs[id] < 0 ? '−' : '+';
+    S.signs[id] = -S.signs[id]; S.touched[id] = true; saveDraft(); t.textContent = S.signs[id] < 0 ? '−' : '+';
     paintRow(i); updateBar(); return;
   }
   if (t.hasAttribute('data-why')) {
     var j = Number(t.getAttribute('data-why')); var k = Number(t.getAttribute('data-k'));
     var eid = S.init.equipment[j].id;
-    S.notes[eid] = S.notes[eid] === REASONS[k] ? '' : REASONS[k];
+    S.notes[eid] = S.notes[eid] === REASONS[k] ? '' : REASONS[k]; S.touched[eid] = true; saveDraft();
     document.querySelector('[data-note="' + j + '"]').value = S.notes[eid];
     paintRow(j); updateBar(); return;
   }
 });
 
+document.addEventListener('focusin', function (ev) {
+  if (ev.target.hasAttribute && ev.target.hasAttribute('data-temp')) ev.target.select();
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Enter' || !ev.target.hasAttribute || !ev.target.hasAttribute('data-temp')) return;
+  ev.preventDefault();
+  var nxt = document.querySelector('[data-temp="' + (Number(ev.target.getAttribute('data-temp')) + 1) + '"]');
+  if (nxt) { nxt.focus(); nxt.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  else ev.target.blur();
+});
 document.addEventListener('input', function (ev) {
   var t = ev.target;
   if (t.hasAttribute('data-temp')) {
     var i = Number(t.getAttribute('data-temp'));
-    S.vals[S.init.equipment[i].id] = t.value; S.touched[S.init.equipment[i].id] = true; paintRow(i); updateBar();
+    S.vals[S.init.equipment[i].id] = t.value; S.touched[S.init.equipment[i].id] = true; saveDraft(); paintRow(i); updateBar();
   } else if (t.hasAttribute('data-note')) {
     var j = Number(t.getAttribute('data-note'));
-    S.notes[S.init.equipment[j].id] = t.value; paintRow(j); updateBar();
+    S.notes[S.init.equipment[j].id] = t.value; S.touched[S.init.equipment[j].id] = true; saveDraft(); paintRow(j); updateBar();
   } else if (t.id === 'otherName') {
     S.checker = t.value.trim(); lsSet('temp_checker', S.checker); lsSet('temp_checker_custom', '1');
   }
@@ -341,6 +375,7 @@ $('submit').onclick = function () {
 };
 
 function showResult(r) {
+  clearDraft();
   var bad = r.abnormal.length;
   var h = '<div class="result' + (bad ? ' alert' : '') + '"><div class="band"><small>' + esc(r.date) + '　' + esc(r.slot) + '　已記錄 ' + r.saved + ' 台</small>' +
     '<h2>' + (bad ? '有 ' + bad + ' 台溫度異常' : '溫度都在標準內') + '</h2></div><div class="body">';
