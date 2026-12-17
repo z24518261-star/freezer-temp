@@ -200,6 +200,10 @@ function render() {
 
   // 誰填的
   h += '<section><h2>誰填的</h2>' + peopleTable() + '</section>';
+  h += '<section><h2>點檢人員預設名單<small>填寫頁下拉選單</small></h2>' +
+    '<p class="muted">一行一個名字，改完按儲存。</p>' +
+    '<textarea id="peopleEdit" rows="8" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:16px">' + esc((D.people || []).join('\n')) + '</textarea>' +
+    '<p style="margin:8px 0 0"><button class="btn" id="peopleSave">儲存名單</button></p></section>';
 
   // 趨勢
   var badIds = {};
@@ -335,6 +339,14 @@ document.addEventListener('click', function (ev) {
     call('apiSetHandling', { pw: V.pw, row: r.row, equip: r.equip, status: D.handlingOptions[Number(k)], note: document.querySelector('[data-hn="' + i + '"]').value })
       .then(function () { load(); }).catch(function (e) { alert(e.message || e); t.disabled = false; t.textContent = '存'; });
   }
+});
+document.addEventListener('click', function (ev) {
+  if (ev.target.id !== 'peopleSave') return;
+  var names = document.getElementById('peopleEdit').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  ev.target.disabled = true; ev.target.textContent = '儲存中…';
+  call('apiSetPeople', { pw: V.pw, names: names }).then(function () {
+    alert('名單已儲存：' + names.join('、')); load();
+  }).catch(function (e) { alert('儲存失敗：' + e.message); ev.target.disabled = false; ev.target.textContent = '儲存名單'; });
 });
 document.addEventListener('change', function (ev) { if (ev.target.id === 'day') { V.day = ev.target.value; render(); } });
 
