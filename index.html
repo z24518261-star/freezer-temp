@@ -126,7 +126,7 @@
 </header>
 <main id="main"><div class="center">讀取中…</div></main>
 <div id="focus" class="hide"><div class="fTop"><b>連打模式</b><span id="fProg"></span><button type="button" id="fClose">回清單</button></div><div class="fMid"><div class="fName" id="fName"></div><div class="fStd" id="fStd"></div><div class="fVal" id="fVal"></div><div class="fNav"><button type="button" id="fPrev">← 上一台</button><button type="button" id="fMic">🎤 語音</button><button type="button" id="fSkip">跳過 →</button></div></div><div class="fPad"><div class="quick" id="fQuick" style="display:flex;gap:6px;max-width:612px;margin:0 auto 6px"></div><div class="keys" id="fKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:612px;margin:0 auto"></div></div></div>
-<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><span id="padVal"></span><button type="button" id="padPrev">◀</button><button type="button" id="padMic">🎤</button><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
+<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><span id="padVal"></span><button type="button" id="padPrev">◀</button><button type="button" id="padNextBtn">▶</button><button type="button" id="padMic">🎤</button><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
 <div class="bar hide" id="bar"><button id="submit" type="button">送出</button></div>
 
 <script>
@@ -617,7 +617,7 @@ function voiceStop(){VOICE.want=false;if(VOICE.rec)try{VOICE.rec.stop();}catch(e
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('button'); if(!t)return;
   if(t.id==='padMic'){ VOICE.want?voiceStop():voiceStart(); return; }
-  if(t.id==='padPrev'){ if(PAD.i>0){var inp=document.querySelector('[data-temp="'+(PAD.i-1)+'"]');inp.scrollIntoView({block:'start'});padOpen(PAD.i-1);} return; }
+  if(t.id==='padNextBtn'){padNext();return;} if(t.id==='padPrev'){ if(PAD.i>0){var inp=document.querySelector('[data-temp="'+(PAD.i-1)+'"]');inp.scrollIntoView({block:'start'});padOpen(PAD.i-1);} return; }
 });
 document.addEventListener('focusin',function(ev){
   if(ev.target.classList&&ev.target.classList.contains('note')){voiceStop();padClose();}
