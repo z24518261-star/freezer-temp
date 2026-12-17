@@ -99,7 +99,7 @@
   #pad .keys button:active { background:var(--ice); }
   #pad .keys .next { grid-row:span 2; height:auto; background:var(--navy); color:#fff; font-size:20px; border-color:var(--navy); }
   #pad .keys .def { color:var(--crab); font-size:18px; }
-  body.padOn main { padding-bottom:430px; }
+  body.padOn main { padding-bottom:460px; } body.padOn .gnav { display:none; } #pad .keys button { height:48px; } #padVal { font-size:28px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
   body.padOn .bar { display:none; }
   #focus { position:fixed; inset:0; z-index:30; background:var(--ice); display:flex; flex-direction:column; }
   #focus .fTop { background:var(--navy); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; }
@@ -126,7 +126,7 @@
 </header>
 <main id="main"><div class="center">讀取中…</div></main>
 <div id="focus" class="hide"><div class="fTop"><b>連打模式</b><span id="fProg"></span><button type="button" id="fClose">回清單</button></div><div class="fMid"><div class="fName" id="fName"></div><div class="fStd" id="fStd"></div><div class="fVal" id="fVal"></div><div class="fNav"><button type="button" id="fPrev">← 上一台</button><button type="button" id="fMic">🎤 語音</button><button type="button" id="fSkip">跳過 →</button></div></div><div class="fPad"><div class="quick" id="fQuick" style="display:flex;gap:6px;max-width:612px;margin:0 auto 6px"></div><div class="keys" id="fKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:612px;margin:0 auto"></div></div></div>
-<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
+<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><span id="padVal"></span><button type="button" id="padPrev">◀</button><button type="button" id="padMic">🎤</button><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
 <div class="bar hide" id="bar"><button id="submit" type="button">送出</button></div>
 
 <script>
@@ -466,7 +466,7 @@ function padOpen(i) {
   PAD.i = i;
   var e = S.init.equipment[i];
   $('padName').textContent = e.id;
-  $('padStd').textContent = '標準 ' + fmt(e.std) + '°C　目前 ' + (S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] : '未填');
+  $('padStd').textContent = '標準 ' + fmt(e.std) + '°C'; $('padVal').textContent = S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] + '°C' : '—';
   var base = e.std, qs = [];
   for (var k = -3; k <= 2; k++) qs.push(base + k);
   $('padQuick').innerHTML = qs.map(function (q) { return '<button type="button" data-quick="' + q + '">' + fmt(q) + '</button>'; }).join('');
@@ -492,7 +492,7 @@ function padNext() {
   var n = PAD.i + 1;
   if (n >= S.init.equipment.length) { padClose(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return; }
   var inp = document.querySelector('[data-temp="' + n + '"]');
-  inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); padOpen(n);
+  inp.scrollIntoView({ block: 'start', behavior: 'smooth' }); window.scrollBy(0,-70); padOpen(n);
 }
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('button'); if (!t) return;
@@ -589,6 +589,36 @@ document.addEventListener('click', function (ev) {
   if (k === '除霜') { S.notes[e.id] = '正在除霜'; S.touched[e.id] = true; saveDraft(); paintRow(FOCUS.i); updateBar(); focusNext(); return; }
   if (k === '.') { if (cur.indexOf('.') < 0) focusSet((cur || '0') + '.'); return; }
   focusSet(cur + k);
+});
+
+var VOICE={want:false,rec:null};
+function voiceStart(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('這個瀏覽器不支援語音，換 Chrome 試試（LINE 內建瀏覽器不行）');return;}
+  VOICE.want=true;
+  var rec=new SR(); rec.lang='zh-TW'; rec.interimResults=false; VOICE.rec=rec;
+  rec.onresult=function(r){
+    var txt=r.results[0][0].transcript;
+    if(/除霜/.test(txt)){var e=S.init.equipment[PAD.i];S.notes[e.id]='正在除霜';S.touched[e.id]=true;saveDraft();paintRow(PAD.i);updateBar();if(navigator.vibrate)navigator.vibrate(40);padNext();return;}
+    if(/跳過|下一台/.test(txt)){padNext();return;}
+    if(/上一台/.test(txt)){if(PAD.i>0)padOpen(PAD.i-1);return;}
+    txt=txt.replace(/點/g,'.').replace(/負點/g,'-0.').replace(/正點/g,'0.');
+    var m=txt.match(/(-|負|正)?\s*(\d+(\.\d+)?)/);
+    if(m){var n=Number(m[2]);var sign=m[1]==='正'?1:(m[1]?-1:S.signs[S.init.equipment[PAD.i].id]);padSet(String(n),sign);if(navigator.vibrate)navigator.vibrate(40);padNext();}
+  };
+  rec.onend=function(){ if(VOICE.want){ try{rec.start();}catch(e){ setTimeout(voiceStart,300);} } };
+  rec.onerror=function(ev){ if(ev.error==='not-allowed'){VOICE.want=false;alert('麥克風權限被擋，請允許後再試');} };
+  try{rec.start();}catch(e){}
+  var b=$('padMic'); if(b){b.textContent='🔴';b.classList.add('micOn');}
+}
+function voiceStop(){VOICE.want=false;if(VOICE.rec)try{VOICE.rec.stop();}catch(e){}var b=$('padMic');if(b){b.textContent='🎤';b.classList.remove('micOn');}}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button'); if(!t)return;
+  if(t.id==='padMic'){ VOICE.want?voiceStop():voiceStart(); return; }
+  if(t.id==='padPrev'){ if(PAD.i>0){var inp=document.querySelector('[data-temp="'+(PAD.i-1)+'"]');inp.scrollIntoView({block:'start'});padOpen(PAD.i-1);} return; }
+});
+document.addEventListener('focusin',function(ev){
+  if(ev.target.classList&&ev.target.classList.contains('note')){voiceStop();padClose();}
 });
 
 load();
