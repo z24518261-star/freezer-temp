@@ -48,16 +48,16 @@
   .group { display: flex; align-items: center; gap: 10px; margin: 20px 2px 8px; font-family: var(--serif); font-size: 15px; color: var(--navy); letter-spacing: .12em; }
   .group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-  .row { background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 10px 10px 12px; margin-bottom: 8px; }
-  .row.done { border-left-color: var(--navy); }
+  .row { background: var(--white); border: 1px solid var(--line); border-left: 5px solid #c3ced8; border-radius: 10px; padding: 6px 10px 6px 12px; margin-bottom: 6px; }
+  .row.done { border-left-color: #1e9e57; }
   .row.bad { border-color: #e7b9b5; border-left-color: var(--crab); background: var(--crab-soft); }
   .line { display: flex; align-items: center; gap: 8px; }
   .name { flex: 1; min-width: 0; }
   .name b { font-family: var(--serif); font-size: 21px; color: var(--navy); letter-spacing: .03em; }
   .name small { display: block; font-size: 13px; color: var(--slate); font-variant-numeric: tabular-nums; }
-  .sign { width: 46px; height: 50px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--ice); font-size: 24px; font-weight: 700; color: var(--navy); padding: 0; }
+  .sign { width: 40px; height: 48px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--ice); font-size: 24px; font-weight: 700; color: var(--navy); padding: 0; }
   .step { width: 42px; height: 50px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--ice); font-size: 20px; font-weight: 700; color: var(--navy); padding: 0; }
-  .temp { width: 82px; height: 50px; border-radius: 8px; border: 1.5px solid var(--line); text-align: center; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--white); }
+  .temp { width: 110px; height: 48px; border-radius: 8px; border: 1.5px solid var(--line); text-align: center; font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--white); }
   .temp:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15,43,70,.12); }
   .unit { color: var(--slate); font-size: 15px; }
   .warn { margin-top: 8px; font-size: 15px; color: var(--crab); font-weight: 700; }
@@ -81,6 +81,8 @@
   .result .body { padding: 16px; }
   .result ul { margin: 8px 0 12px; padding-left: 20px; }
   .result li { margin-bottom: 4px; }
+  .defrost { border:1px solid var(--line); background:var(--ice); color:var(--slate); border-radius:999px; padding:5px 10px; font-size:13px; font-weight:700; } .defrost.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .gnav { position:sticky; top:0; z-index:5; display:flex; gap:6px; padding:8px 0; background:var(--ice); } .gnav button { flex:1; border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:7px 0; font-weight:700; font-size:14px; } .gnav button.done { background:#1e9e57; border-color:#1e9e57; color:#fff; }
   .jump { margin-left:auto; border:1.5px solid var(--navy); background:var(--white); color:var(--navy); border-radius:999px; padding:4px 12px; font-weight:700; }
   .btn2 { display: block; width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); font-weight: 700; margin-top: 12px; }
   .err { background: var(--crab-soft); color: var(--crab); border-left: 4px solid var(--crab); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-weight: 700; }
@@ -173,9 +175,8 @@ function resetInputs() {
       S.orig[e.id] = String(f.temp) + '|' + (f.note || '');
     } else {
       // 預設值：凍庫 −15、冷藏／冰鮮魚 0；按上下鍵或手打數字才算填了
-      var def = e.std <= -10 ? -15 : 0;
-      S.signs[e.id] = def < 0 ? -1 : 1;
-      S.vals[e.id] = String(Math.abs(def));
+      S.signs[e.id] = e.std < 0 ? -1 : 1;
+      S.vals[e.id] = '';
       S.notes[e.id] = '';
     }
   });
@@ -246,18 +247,19 @@ function render() {
   h += '<input class="txt hide" id="otherName" placeholder="打你的名字" maxlength="20" style="margin-top:8px"></div>';
   S.names = names;
 
+  var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
+  h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
   h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div><div class="meter"><i id="meter"></i></div>';
   var lastGroup = '';
   d.equipment.forEach(function (e, i) {
-    if (e.group !== lastGroup) { h += '<div class="group">' + esc(e.group) + '</div>'; lastGroup = e.group; }
+    if (e.group !== lastGroup) { h += '<div class="group" id="grp-' + groups.indexOf(e.group) + '">' + esc(e.group) + '</div>'; lastGroup = e.group; }
     var f = filled[e.id];
     h += '<div class="row" id="row' + i + '"><div class="line">' +
       '<div class="name"><b>' + esc(e.id) + '</b><small>標準 ' + fmt(e.std) + '°C</small></div>' +
       '<button type="button" class="sign" data-sign="' + i + '">' + (S.signs[e.id] < 0 ? '−' : '+') + '</button>' +
-      '<button type="button" class="step" data-step="' + i + '" data-d="-0.5">▼</button>' +
-      '<input class="temp" data-temp="' + i + '" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="' + esc(S.vals[e.id]) + '">' +
-      '<button type="button" class="step" data-step="' + i + '" data-d="0.5">▲</button>' +
-      '<span class="unit">°C</span></div>' +
+      '<input class="temp" data-temp="' + i + '" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="' + Math.abs(e.std) + '" value="' + esc(S.vals[e.id]) + '">' +
+
+      '<span class="unit">°C</span><button type="button" class="defrost' + (S.notes[e.id] === '正在除霜' ? ' on' : '') + '" data-defrost="' + i + '">除霜</button></div>' +
       (f ? '<div class="prev">已記錄 ' + fmt(f.temp) + '°C・' + esc(f.checker) + ' ' + esc(f.at) + '（改數字再送出會更新）</div>' : '') +
       '<div class="warn hide" id="warn' + i + '"></div>' +
       '<div class="hide" id="why' + i + '"><div class="chips">' +
@@ -304,6 +306,10 @@ function updateBar() {
   });
   $('prog').innerHTML = '已填 <b>' + have + '</b> / ' + total + ' 台';
   $('progBad').innerHTML = bad ? '<span style="color:var(--crab);font-weight:700">異常 ' + bad + ' 台</span>' : '';
+  var groupsDone = {};
+  S.init.equipment.forEach(function (e) { var c2 = check(e.id); if (c2.kind === 'empty') groupsDone[e.group] = false; else if (!(e.group in groupsDone)) groupsDone[e.group] = true; });
+  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); });
+  gnames.forEach(function (g, gi) { var b = document.getElementById('gnav' + gi); if (b) { b.className = groupsDone[g] ? 'done' : ''; b.textContent = g.replace('區','') + (groupsDone[g] ? ' ✓' : ''); } });
   $('meter').style.width = Math.round(have / total * 100) + '%';
   var btn = $('submit');
   btn.disabled = toSend === 0;
@@ -330,6 +336,19 @@ document.addEventListener('click', function (ev) {
     var i = Number(t.getAttribute('data-sign')); var id = S.init.equipment[i].id;
     S.signs[id] = -S.signs[id]; S.touched[id] = true; saveDraft(); t.textContent = S.signs[id] < 0 ? '−' : '+';
     paintRow(i); updateBar(); return;
+  }
+  if (t.hasAttribute('data-defrost')) {
+    var di = Number(t.getAttribute('data-defrost')); var did = S.init.equipment[di].id;
+    S.notes[did] = S.notes[did] === '正在除霜' ? '' : '正在除霜';
+    if (S.vals[did] !== '') S.touched[did] = true;
+    t.className = 'defrost' + (S.notes[did] ? ' on' : '');
+    var dn = document.querySelector('[data-note="' + di + '"]'); if (dn) dn.value = S.notes[did];
+    saveDraft(); paintRow(di); updateBar(); return;
+  }
+  if (t.hasAttribute('data-gnav')) {
+    var g = document.getElementById('grp-' + t.getAttribute('data-gnav'));
+    if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
   }
   if (t.hasAttribute('data-why')) {
     var j = Number(t.getAttribute('data-why')); var k = Number(t.getAttribute('data-k'));
