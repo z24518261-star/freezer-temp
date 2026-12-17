@@ -99,7 +99,7 @@
   #pad .keys button:active { background:var(--ice); }
   #pad .keys .next { grid-row:span 2; height:auto; background:var(--navy); color:#fff; font-size:20px; border-color:var(--navy); }
   #pad .keys .def { color:var(--crab); font-size:18px; }
-  body.padOn main { padding-bottom:460px; } body.padOn .gnav { display:none; } #pad .keys button { height:48px; } #padVal { font-size:28px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  body.padOn main { padding-bottom:460px; } .row.cur { outline:3px solid var(--gold); outline-offset:1px; background:#fff8e6; } body.padOn .gnav { display:none; } #pad .keys button { height:48px; } #padVal { font-size:28px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
   body.padOn .bar { display:none; }
   #focus { position:fixed; inset:0; z-index:30; background:var(--ice); display:flex; flex-direction:column; }
   #focus .fTop { background:var(--navy); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; }
@@ -477,6 +477,8 @@ function padOpen(i) {
     return '<button type="button" data-key="' + k + '"' + (k === '除霜' ? ' class="def"' : '') + '>' + k + '</button>';
   }).join('');
   $('pad').classList.remove('hide'); document.body.classList.add('padOn');
+  document.querySelectorAll('.row.cur').forEach(function (r) { r.classList.remove('cur'); });
+  var row = $('row' + i); if (row) { row.classList.add('cur'); row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 }
 function padClose() { $('pad').classList.add('hide'); document.body.classList.remove('padOn'); PAD.i = -1; }
 function padSet(val, sign) {
