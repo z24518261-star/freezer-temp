@@ -118,17 +118,32 @@ function $(id) { return document.getElementById(id); }
 
 $('toStats').href = 'stats.html';
 
+function applyInit(d) {
+  S.init = d;
+  if (!S.slot || d.slots.indexOf(S.slot) < 0) S.slot = d.suggestedSlot;
+  S.checker = S.checker || lsGet('temp_checker');
+  if (S.checker && d.people.indexOf(S.checker) < 0 && !lsGet('temp_checker_custom')) S.checker = '';
+  resetInputs();
+  render();
+}
 function load() {
   S.pin = lsGet('temp_pin');
+  // 先用上次快取秒開畫面，背景再抓最新資料更新
+  try {
+    var cached = JSON.parse(lsGet('temp_init_cache') || 'null');
+    if (cached && cached.equipment) applyInit(cached);
+  } catch (e) {}
   call('apiFillInit', { pin: S.pin }).then(function (d) {
     if (d.needPin) return showPin(d.badPin);
-    S.init = d;
-    if (!S.slot || d.slots.indexOf(S.slot) < 0) S.slot = d.suggestedSlot;
-    S.checker = S.checker || lsGet('temp_checker');
-    if (S.checker && d.people.indexOf(S.checker) < 0 && !lsGet('temp_checker_custom')) S.checker = '';
-    resetInputs();
+    lsSet('temp_init_cache', JSON.stringify(d));
+    var keep = { vals: S.vals, signs: S.signs, notes: S.notes, touched: S.touched };
+    applyInit(d);
+    // 保留使用者在等待期間已輸入的內容
+    Object.keys(keep.touched || {}).forEach(function (id) {
+      if (keep.touched[id]) { S.vals[id] = keep.vals[id]; S.signs[id] = keep.signs[id]; S.notes[id] = keep.notes[id]; S.touched[id] = true; }
+    });
     render();
-  }).catch(showErr);
+  }).catch(function (e) { if (!S.init) showErr(e); });
 }
 
 function showErr(e) {
