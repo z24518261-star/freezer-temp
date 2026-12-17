@@ -1,0 +1,9 @@
+{
+ "name": "就是愛海鮮 凍庫溫度紀錄",
+ "short_name": "凍庫溫度",
+ "start_url": "index.html",
+ "display": "standalone",
+ "background_color": "#eef3f6",
+ "theme_color": "#0f2b46",
+ "icons": []
+}
