@@ -105,7 +105,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycby8ezP5RK0EPABukklUcA1x7aJhkKsDfdCn_ZAKSWLMrFNPl_L8dXpc4SlYs6LUFob_OQ/exec';
-var D = null, V = { range: 7, from: '', to: '', day: '', pw: '', onlyBad: false };
+var D = null, V = { range: 7, from: '', to: '', day: '', pw: '', onlyBad: true };
 
 function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
@@ -189,13 +189,17 @@ function render() {
     '<p class="muted" style="margin:10px 0 0">一格＝一台設備的一個時段。時段過了 ' + (D.graceMin / 60) + ' 小時還沒填才算漏填。異常＝比標準溫度高超過 ' + D.threshold + ' 度。' +
     (D.mailOn ? '' : '<b style="color:var(--red)">　寄信通知目前是關的。</b>') + '</p></section>';
 
+  // 救火區：異常＋漏填先看
+  h += '<section><h2>異常與處理<small>最新的在上面</small></h2>' + abnormalList() + '</section>';
+  h += '<section><h2>漏填明細</h2>' + missingList() + '</section>';
+
   // 每日紀錄表
   h += '<section><h2>每日紀錄表<small>跟紙本一樣的格式</small></h2><div class="dayhead">' +
     '<select id="day">' + D.dates.slice().reverse().map(function (d) { return '<option' + (d === V.day ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select>' +
     dayCheck() + '</div><div class="scroll">' + dayTable() + '</div></section>';
 
-  // 異常
-  h += '<section><h2>異常與處理<small>最新的在上面</small></h2>' + abnormalList() + '</section>';
+  // 誰填的
+  h += '<section><h2>誰填的</h2>' + peopleTable() + '</section>';
 
   // 趨勢
   var badIds = {};
@@ -205,12 +209,6 @@ function render() {
     '<div class="legend"><em></em>實際溫度<i style="border-color:#8A97A3"></i>標準溫度<i style="border-color:var(--red)"></i>異常線（標準＋' + D.threshold + ' 度），紅點＝異常</div>' +
     '<p style="margin:8px 0"><button class="btn' + (V.onlyBad ? ' red' : '') + '" id="onlyBad">' + (V.onlyBad ? '顯示全部設備' : '只看有異常的設備（' + Object.keys(badIds).length + ' 台）') + '</button></p>' +
     (trendEq.length ? '<div class="grid">' + trendEq.map(spark).join('') + '</div>' : '<p class="muted">這段期間沒有設備異常。</p>') + '</section>';
-
-  // 誰填的
-  h += '<section><h2>誰填的</h2>' + peopleTable() + '</section>';
-
-  // 漏填
-  h += '<section><h2>漏填明細</h2>' + missingList() + '</section>';
 
   // 通知紀錄
   h += '<section><h2>通知紀錄<small>最近 20 筆</small></h2>' + logTable() + '</section>';
