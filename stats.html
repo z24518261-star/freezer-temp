@@ -202,7 +202,7 @@ function render() {
   h += '<section><h2>誰填的</h2>' + peopleTable() + '</section>';
   h += '<section><h2>點檢人員預設名單<small>填寫頁下拉選單</small></h2>' +
     '<p class="muted">一行一個名字，改完按儲存。</p>' +
-    '<textarea id="peopleEdit" rows="8" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:16px">' + esc((D.people || []).join('\n')) + '</textarea>' +
+    '<textarea id="peopleEdit" rows="8" style="width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:16px">' + esc((D.peopleList || []).join('\n')) + '</textarea>' +
     '<p style="margin:8px 0 0"><button class="btn" id="peopleSave">儲存名單</button></p></section>';
 
   // 趨勢
@@ -350,6 +350,22 @@ document.addEventListener('click', function (ev) {
 });
 document.addEventListener('change', function (ev) { if (ev.target.id === 'day') { V.day = ev.target.value; render(); } });
 
+function load() {
+  V.pw = ssGet('temp_pw');
+  var arg = { pw: V.pw };
+  if (V.from && V.to) { arg.from = V.from; arg.to = V.to; }
+  else if (V.range) {
+    var to = new Date(); var from = new Date(Date.now() - (V.range - 1) * 86400000);
+    function fmt(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    arg.from = fmt(from); arg.to = fmt(to);
+  }
+  call('apiStats', arg).then(function (d) {
+    if (d.needPw) return showPw(d.badPw);
+    D = d; D.peopleList = d.people || [];
+    if (!V.day || V.day < D.from || V.day > D.to) V.day = D.today >= D.from && D.today <= D.to ? D.today : D.to;
+    build(); render();
+  }).catch(showErr);
+}
 function reload() { $('main').innerHTML = '<div class="center">讀取中…</div>'; load(); }
 load();
 </script>
