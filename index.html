@@ -101,6 +101,19 @@
   #pad .keys .def { color:var(--crab); font-size:18px; }
   body.padOn main { padding-bottom:430px; }
   body.padOn .bar { display:none; }
+  #focus { position:fixed; inset:0; z-index:30; background:var(--ice); display:flex; flex-direction:column; }
+  #focus .fTop { background:var(--navy); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:12px; }
+  #focus .fTop b { font-family:var(--serif); font-size:20px; }
+  #focus .fTop button { margin-left:auto; border:1px solid rgba(255,255,255,.45); background:none; color:#fff; border-radius:999px; padding:6px 14px; font-weight:700; }
+  #focus .fMid { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:16px; text-align:center; }
+  #focus .fName { font-family:var(--serif); font-size:84px; line-height:1; color:var(--navy); }
+  #focus .fStd { color:var(--slate); font-size:18px; }
+  #focus .fVal { font-size:64px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); min-height:76px; }
+  #focus .fVal.bad { color:var(--crab); } #focus .fVal.ok { color:#1e9e57; }
+  #focus .fNav { display:flex; gap:10px; }
+  #focus .fNav button { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:10px 22px; font-weight:700; font-size:16px; }
+  #focus .fPad { background:#fff; border-top:2px solid var(--navy); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .micOn { background:var(--crab) !important; color:#fff !important; }
 </style>
 </head>
 <body>
@@ -112,6 +125,7 @@
   </div>
 </header>
 <main id="main"><div class="center">讀取中…</div></main>
+<div id="focus" class="hide"><div class="fTop"><b>連打模式</b><span id="fProg"></span><button type="button" id="fClose">回清單</button></div><div class="fMid"><div class="fName" id="fName"></div><div class="fStd" id="fStd"></div><div class="fVal" id="fVal"></div><div class="fNav"><button type="button" id="fPrev">← 上一台</button><button type="button" id="fMic">🎤 語音</button><button type="button" id="fSkip">跳過 →</button></div></div><div class="fPad"><div class="quick" id="fQuick" style="display:flex;gap:6px;max-width:612px;margin:0 auto 6px"></div><div class="keys" id="fKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:612px;margin:0 auto"></div></div></div>
 <div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
 <div class="bar hide" id="bar"><button id="submit" type="button">送出</button></div>
 
@@ -266,7 +280,7 @@ function render() {
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
   h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
-  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div><div class="meter"><i id="meter"></i></div>';
+  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="focusGo" class="jump">連打模式</button><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div><div class="meter"><i id="meter"></i></div>';
   var lastGroup = '';
   d.equipment.forEach(function (e, i) {
     if (e.group !== lastGroup) { h += '<div class="group" id="grp-' + groups.indexOf(e.group) + '">' + esc(e.group) + '</div>'; lastGroup = e.group; }
@@ -506,6 +520,75 @@ document.addEventListener('focusin', function (ev) {
 });
 document.addEventListener('click', function (ev) {
   if (ev.target.hasAttribute && ev.target.hasAttribute('data-temp')) padOpen(Number(ev.target.getAttribute('data-temp')));
+});
+
+var FOCUS = { i: 0, rec: null };
+function focusRender() {
+  var e = S.init.equipment[FOCUS.i];
+  $('fName').textContent = e.id;
+  $('fStd').textContent = e.group + '　標準 ' + fmt(e.std) + '°C';
+  var c = check(e.id);
+  $('fVal').textContent = S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] + '°C' : '—';
+  $('fVal').className = 'fVal' + (c.kind === 'bad' ? ' bad' : (c.kind === 'ok' ? ' ok' : ''));
+  var have = S.init.equipment.filter(function (x) { var k = check(x.id).kind; return k === 'ok' || k === 'bad'; }).length;
+  $('fProg').textContent = '已填 ' + have + ' / ' + S.init.equipment.length + ' 台';
+  var qs = []; for (var k = -3; k <= 2; k++) qs.push(e.std + k);
+  $('fQuick').innerHTML = qs.map(function (q) { return '<button type="button" data-fquick="' + q + '" style="flex:1;height:44px;border-radius:8px;border:1.5px solid var(--navy);background:#eef3f6;color:var(--navy);font-size:18px;font-weight:700">' + fmt(q) + '</button>'; }).join('');
+  var keys = ['7','8','9','⌫','4','5','6','除霜','1','2','3','NEXT','±','0','.','CLEAR'];
+  $('fKeys').innerHTML = keys.map(function (k) {
+    var st = 'height:56px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:24px;font-weight:700';
+    if (k === 'NEXT') return '<button type="button" data-fkey="next" style="' + st + ';grid-row:span 2;height:auto;background:var(--navy);color:#fff;font-size:20px;border-color:var(--navy)">下一台 ↵</button>';
+    if (k === 'CLEAR') return '<button type="button" data-fkey="clear" style="' + st + ';font-size:16px">清除</button>';
+    return '<button type="button" data-fkey="' + k + '" style="' + st + (k === '除霜' ? ';color:var(--crab);font-size:18px' : '') + '">' + k + '</button>';
+  }).join('');
+}
+function focusSet(val, sign) {
+  var e = S.init.equipment[FOCUS.i];
+  S.vals[e.id] = val; if (sign) S.signs[e.id] = sign; S.touched[e.id] = true; saveDraft();
+  var inp = document.querySelector('[data-temp="' + FOCUS.i + '"]'); if (inp) inp.value = val;
+  paintRow(FOCUS.i); updateBar(); focusRender();
+}
+function focusNext() {
+  if (FOCUS.i + 1 >= S.init.equipment.length) { focusClose(); alert('27 台都走完了，確認後按送出'); return; }
+  FOCUS.i++; focusRender();
+}
+function focusClose() { $('focus').classList.add('hide'); if (FOCUS.rec) { try { FOCUS.rec.stop(); } catch (e) {} FOCUS.rec = null; } }
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('button'); if (!t) return;
+  if (t.id === 'focusGo') {
+    FOCUS.i = 0;
+    for (var i = 0; i < S.init.equipment.length; i++) if (check(S.init.equipment[i].id).kind === 'empty') { FOCUS.i = i; break; }
+    $('focus').classList.remove('hide'); focusRender(); return;
+  }
+  if (t.id === 'fClose') { focusClose(); return; }
+  if (t.id === 'fPrev') { if (FOCUS.i > 0) FOCUS.i--; focusRender(); return; }
+  if (t.id === 'fSkip') { focusNext(); return; }
+  if (t.id === 'fMic') {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert('這個瀏覽器不支援語音輸入，換 Chrome 試試'); return; }
+    if (FOCUS.rec) { FOCUS.rec.stop(); return; }
+    var rec = new SR(); rec.lang = 'zh-TW'; rec.interimResults = false;
+    FOCUS.rec = rec; t.textContent = '🔴 聽你說…'; t.classList.add('micOn');
+    rec.onresult = function (r) {
+      var txt = r.results[0][0].transcript;
+      var m = txt.replace(/[零下負]/g, '-').match(/-?\d+(\.\d+)?/);
+      if (m) { var n = Number(m[0]); focusSet(String(Math.abs(n)), n < 0 ? -1 : 1); focusNext(); }
+      else alert('沒聽懂「' + txt + '」，再說一次數字');
+    };
+    rec.onend = function () { FOCUS.rec = null; var b = $('fMic'); if (b) { b.textContent = '🎤 語音'; b.classList.remove('micOn'); } };
+    rec.onerror = function () { alert('語音辨識失敗，檢查麥克風權限'); };
+    rec.start(); return;
+  }
+  if (t.hasAttribute('data-fquick')) { var q = Number(t.getAttribute('data-fquick')); focusSet(String(Math.abs(q)), q < 0 ? -1 : 1); focusNext(); return; }
+  if (!t.hasAttribute('data-fkey')) return;
+  var k = t.getAttribute('data-fkey'), e = S.init.equipment[FOCUS.i], cur = String(S.vals[e.id] || '');
+  if (k === 'next') { focusNext(); return; }
+  if (k === '⌫') { focusSet(cur.slice(0, -1)); return; }
+  if (k === 'clear') { focusSet(''); return; }
+  if (k === '±') { focusSet(cur, -S.signs[e.id]); return; }
+  if (k === '除霜') { S.notes[e.id] = '正在除霜'; S.touched[e.id] = true; saveDraft(); paintRow(FOCUS.i); updateBar(); focusNext(); return; }
+  if (k === '.') { if (cur.indexOf('.') < 0) focusSet((cur || '0') + '.'); return; }
+  focusSet(cur + k);
 });
 
 load();
