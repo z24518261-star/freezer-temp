@@ -249,7 +249,7 @@ function render() {
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
   h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
-  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div>'<div class="meter"><i id="meter"></i></div>';
+  h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div><div class="meter"><i id="meter"></i></div>';
   var lastGroup = '';
   d.equipment.forEach(function (e, i) {
     if (e.group !== lastGroup) { h += '<div class="group" id="grp-' + groups.indexOf(e.group) + '">' + esc(e.group) + '</div>'; lastGroup = e.group; }
