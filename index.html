@@ -387,6 +387,8 @@ $('submit').onclick = function () {
   });
   if (badInput.length) { alert(badInput.join('、') + ' 的數字怪怪的，請再看一次'); return; }
   if (!items.length) return;
+  var noReason = items.filter(function (it) { return check(it.equip).kind === 'bad' && !it.note; }).map(function (it) { return it.equip; });
+  if (noReason.length && !confirm(noReason.join('、') + ' 溫度異常但還沒填原因，原因會一起寄給主管。\n按「取消」回去補原因（點除霜／門剛開過／剛進貨或打備註），按「確定」直接送出。')) return;
   var btn = $('submit'); btn.disabled = true; btn.textContent = '送出中…';
   call('apiSubmit', { pin: S.pin, slot: S.slot, checker: S.checker, items: items }).then(showResult).catch(function (e) {
     alert('沒有送出成功：' + (e && e.message ? e.message : e)); updateBar();
