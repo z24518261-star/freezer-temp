@@ -115,6 +115,49 @@
   #focus .fNav button { border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:10px 22px; font-weight:700; font-size:16px; }
   #focus .fPad { background:#fff; border-top:2px solid var(--navy); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
   .micOn { background:var(--crab) !important; color:#fff !important; }
+
+  .viewbar { display:flex; align-items:center; gap:8px; margin:2px 0 8px; }
+  .viewbar .route { flex:1; min-width:0; font-size:12px; color:var(--slate); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .viewbar .route b { color:var(--navy); }
+  .modesw { display:flex; background:#dbe4ec; border-radius:999px; padding:3px; flex:none; }
+  .modesw button { border:0; background:transparent; padding:5px 14px; border-radius:999px; font-weight:700; font-size:14px; color:var(--slate); }
+  .modesw button.on { background:var(--white); color:var(--navy); box-shadow:0 1px 3px rgba(15,43,70,.18); }
+  .mapsec { margin-bottom:10px; }
+  .maphead { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--slate); margin:0 2px 5px; }
+  .maphead button { border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:2px 10px; font-weight:700; font-size:12px; }
+  .mapbox { position:relative; width:100%; aspect-ratio:1/.94; max-height:calc(100dvh - 360px); min-height:252px;
+    background:radial-gradient(circle at 1px 1px,#dde5f0 1px,transparent 0) 0 0/14px 14px,#f8fafc;
+    border:2px solid #c3ced8; border-radius:16px; overflow:hidden; box-shadow:0 4px 14px rgba(15,43,70,.07); }
+  .zbox { position:absolute; border-radius:10px; border:1.5px solid transparent; pointer-events:none; }
+  .zbox .ztag { position:absolute; top:2px; left:50%; transform:translateX(-50%); font-size:9px; font-weight:800; padding:1px 6px; border-radius:99px; white-space:nowrap; }
+  .z-A{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.24)} .z-A .ztag{background:#dbeafe;color:#1d4ed8}
+  .z-BC{background:rgba(99,102,241,.06);border-color:rgba(99,102,241,.2)} .z-BC .ztag{background:#e0e7ff;color:#4338ca}
+  .z-D{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.25)} .z-D .ztag{background:#fef3c7;color:#b45309}
+  .z-L{background:rgba(14,165,233,.07);border-color:rgba(14,165,233,.22)} .z-L .ztag{background:#e0f2fe;color:#0369a1}
+  .z-W{background:rgba(100,116,139,.08);border-color:rgba(100,116,139,.25)} .z-W .ztag{background:#e2e8f0;color:#475569}
+  .lm { position:absolute; border:1.5px dashed #c3ced8; background:rgba(255,255,255,.75); color:#64748b; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:7px; pointer-events:none; }
+  .lm-door { border:1.5px solid #475569; background:var(--navy); color:#fff; font-weight:800; letter-spacing:2px; }
+  .route-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+  .mcell { position:absolute; z-index:5; background:#fff; border:1.5px solid #c3ced8; border-top-width:3px; border-radius:7px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; padding:1px;
+    box-shadow:0 1px 2px rgba(15,23,42,.06); user-select:none; -webkit-tap-highlight-color:transparent; }
+  .mcell .step { position:absolute; top:1px; left:2px; font-size:8px; color:#94a3b8; font-weight:800; line-height:1; }
+  .mcell .nm { font-size:10px; font-weight:800; line-height:1.05; color:#1e293b; }
+  .mcell .vl { font-size:11px; font-weight:800; line-height:1.1; margin-top:1px; color:#94a3b8; font-variant-numeric:tabular-nums; }
+  .mcell.zg-A{border-top-color:#3b82f6} .mcell.zg-B{border-top-color:#6366f1} .mcell.zg-C{border-top-color:#14b8a6}
+  .mcell.zg-D{border-top-color:#f59e0b} .mcell.zg-F{border-top-color:#06b6d4} .mcell.zg-R{border-top-color:#0ea5e9} .mcell.zg-P{border-top-color:#64748b}
+  .mcell.ok { background:#dcfce7; border-color:#16a34a; border-top-color:#16a34a; } .mcell.ok .vl{color:#15803d}
+  .mcell.bad { background:#fee2e2; border-color:#dc2626; border-top-color:#dc2626; } .mcell.bad .vl{color:#dc2626}
+  .mcell.cur { background:#2563eb !important; border:2px solid #1e40af !important; z-index:12; transform:scale(1.09);
+    box-shadow:0 0 0 3.5px rgba(37,99,235,.28),0 4px 10px rgba(37,99,235,.3); }
+  .mcell.cur .nm,.mcell.cur .vl,.mcell.cur .step { color:#fff !important; }
+  .maplegend { display:flex; gap:12px; justify-content:center; font-size:11px; color:var(--slate); margin-top:5px; }
+  .maplegend i { display:inline-block; width:9px; height:9px; border-radius:3px; vertical-align:-1px; margin-right:3px; border:1px solid #c3ced8; }
+  .abnbar { margin-top:8px; padding:9px 10px; background:var(--crab-soft); border:1.5px solid #e7b9b5; border-radius:11px; }
+  .abnbar .abnmsg { font-size:13px; font-weight:800; color:var(--crab); }
+  body.view-map .listwrap { display:none; }
+  .gnav button.bad { background:var(--crab); border-color:var(--crab); color:#fff; }
+  .gnav button.cur { border-color:#2563eb; color:#1d4ed8; background:#eff6ff; }
 </style>
 </head>
 <body>
@@ -133,10 +176,97 @@
 
 <script>
 const API_URL = 'https://seafood-temp.z24518261.workers.dev';
-var S = { init: null, slot: null, checker: '', vals: {}, signs: {}, notes: {}, touched: {}, pin: '' };
+var S = { init: null, slot: null, checker: '', vals: {}, signs: {}, notes: {}, touched: {}, pin: '', view: 'map', mapCollapsed: false };
 
 function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+// 純 A → B → C → D → 冰鮮魚 → 冷藏 → 備品 巡檢順序（地圖與清單共用）
+var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','B3','B4','B5','B2','B1','C1','C2','C3','C4','C5','D5','D4','D3','D2','D1','冰鮮魚','冷藏2','冷藏3','冷藏1','備品'];
+var MAP_POS = {
+  'A6':{x:85,y:15.5,w:13,h:11,z:'A'},'A5':{x:85,y:28,w:13,h:11,z:'A'},'A4':{x:85,y:40.5,w:13,h:11,z:'A'},
+  'A3':{x:85,y:53,w:13,h:11,z:'A'},'A2':{x:85,y:65.5,w:13,h:11,z:'A'},'A1':{x:85,y:78,w:13,h:12,z:'A'},
+  'C5':{x:60,y:6.5,w:10.5,h:8.5,z:'C'},'B6':{x:71.5,y:6.5,w:10.5,h:8.5,z:'B'},
+  '冷藏2':{x:60,y:16.5,w:22,h:8.5,z:'R'},
+  'C4':{x:60,y:26.5,w:10.5,h:12,z:'C'},'B3':{x:71.5,y:26.5,w:10.5,h:12,z:'B'},
+  'C3':{x:60,y:40,w:10.5,h:12,z:'C'},'B4':{x:71.5,y:40,w:10.5,h:12,z:'B'},
+  'C2':{x:60,y:53.5,w:10.5,h:12,z:'C'},'B5':{x:71.5,y:53.5,w:10.5,h:12,z:'B'},
+  'C1':{x:60,y:67,w:10.5,h:12,z:'C'},'B2':{x:71.5,y:67,w:10.5,h:12,z:'B'},
+  'B1':{x:60,y:80.5,w:22,h:9,z:'B'},
+  'D5':{x:35,y:24,w:22,h:8.5,z:'D'},
+  'D2':{x:35,y:34,w:10.5,h:12.5,z:'D'},'D4':{x:46.5,y:34,w:10.5,h:12.5,z:'D'},
+  'D1':{x:35,y:48,w:10.5,h:12.5,z:'D'},'D3':{x:46.5,y:48,w:10.5,h:12.5,z:'D'},
+  '冰鮮魚':{x:35,y:62,w:22,h:9.5,z:'F'},
+  '冷藏3':{x:19,y:29,w:13,h:14.5,z:'R'},'冷藏1':{x:19,y:47.5,w:13,h:14.5,z:'R'},
+  '備品':{x:2,y:47,w:14,h:18,z:'P'}
+};
+var ZONE_BOXES = [
+  {cls:'z-A',tag:'A 區',x:84,y:9.5,w:15,h:82},
+  {cls:'z-BC',tag:'C 區 ｜ B 區',x:58.8,y:1.5,w:24.4,h:89.5},
+  {cls:'z-D',tag:'D 區',x:33.8,y:18.5,w:24.4,h:54.5},
+  {cls:'z-L',tag:'冷藏',x:18,y:23.5,w:14.8,h:40.5},
+  {cls:'z-W',tag:'加工室',x:1,y:41,w:16,h:34}
+];
+var ROUTE_PATHS = [
+  {color:'#3b82f6',pts:['A1','A6']},
+  {color:'#6366f1',pts:['A6','B6','B3','B2','B1']},
+  {color:'#14b8a6',pts:['B1','C1','C5']},
+  {color:'#f59e0b',pts:['C5','D5','D4','D3','D1','冰鮮魚']},
+  {color:'#0ea5e9',pts:['冷藏3','冷藏1','備品']}
+];
+function zoneCode(e) { var p = MAP_POS[e.id]; return p ? p.z : 'P'; }
+function mapHtml() {
+  var h = '<div class="mapsec" id="mapSec"><div class="maphead"><span>門市平面圖 · 點冰箱直接填</span>' +
+    '<button type="button" id="mapToggle">' + (S.mapCollapsed ? '展開地圖' : '收合地圖') + '</button></div>';
+  if (!S.mapCollapsed) {
+    h += '<div class="mapbox" id="mapBox">';
+    ZONE_BOXES.forEach(function (z) {
+      h += '<div class="zbox ' + z.cls + '" style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"><span class="ztag">' + z.tag + '</span></div>';
+    });
+    h += '<div class="lm" style="left:19%;top:66%;width:13%;height:21%">櫃台</div>' +
+         '<div class="lm lm-door" style="left:28%;top:92%;width:29%;height:6.8%">▲ 大 門 口 ▲</div>';
+    h += '<svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">';
+    ROUTE_PATHS.forEach(function (rp) {
+      var pts = rp.pts.map(function (k) { var p = MAP_POS[k]; return (p.x + p.w / 2).toFixed(1) + ',' + (p.y + p.h / 2).toFixed(1); }).join(' ');
+      h += '<polyline points="' + pts + '" fill="none" stroke="' + rp.color + '" stroke-width="0.9" stroke-opacity="0.38" stroke-dasharray="2.2,1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+    h += '</svg>';
+    S.init.equipment.forEach(function (e, i) {
+      var pos = MAP_POS[e.id]; if (!pos) return;
+      h += '<div class="mcell zg-' + pos.z + '" id="mc' + i + '" data-mcell="' + i + '" style="left:' + pos.x + '%;top:' + pos.y + '%;width:' + pos.w + '%;height:' + pos.h + '%">' +
+        '<span class="step">' + (i + 1) + '</span><div class="nm">' + esc(e.id) + '</div><div class="vl">·</div></div>';
+    });
+    h += '</div><div class="maplegend"><span><i style="background:#fff"></i>未填</span><span><i style="background:#2563eb"></i>目前</span>' +
+      '<span><i style="background:#dcfce7;border-color:#16a34a"></i>正常</span><span><i style="background:#fee2e2;border-color:#dc2626"></i>異常</span></div>';
+  }
+  h += '<div class="abnbar hide" id="abnBar"><div class="abnmsg" id="abnMsg"></div><div class="chips" id="abnChips"></div>' +
+    '<input class="note" id="abnNote" placeholder="備註（可不填）" maxlength="100"></div></div>';
+  return h;
+}
+function paintMap(i) {
+  var e = S.init.equipment[i]; if (!e) return;
+  var cell = $('mc' + i);
+  if (cell) {
+    var c = check(e.id), tv = tempOf(e.id);
+    cell.className = 'mcell zg-' + zoneCode(e) + (c.kind === 'bad' ? ' bad' : (c.kind === 'ok' ? ' ok' : '')) + (typeof PAD !== 'undefined' && PAD.i === i ? ' cur' : '');
+    cell.querySelector('.vl').textContent = (c.kind === 'ok' || c.kind === 'bad') ? fmt(tv) : '·';
+  }
+  paintAbnBar();
+}
+function paintAbnBar() {
+  var bar = $('abnBar'); if (!bar) return;
+  var i = (typeof PAD !== 'undefined') ? PAD.i : -1;
+  var e = i >= 0 ? S.init.equipment[i] : null;
+  if (!e || check(e.id).kind !== 'bad') { bar.classList.add('hide'); return; }
+  bar.classList.remove('hide');
+  $('abnMsg').textContent = '⚠️ ' + e.id + ' ' + check(e.id).msg;
+  $('abnChips').innerHTML = REASONS.map(function (r, k) {
+    return '<button type="button" data-abnwhy="' + k + '"' + (S.notes[e.id] === r ? ' class="on"' : '') + '>' + r + '</button>';
+  }).join('');
+  var ni = $('abnNote');
+  if (document.activeElement !== ni) ni.value = S.notes[e.id] || '';
+}
+
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function call(fn, arg) {
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -151,6 +281,11 @@ $('toStats').href = 'stats.html';
 
 function applyInit(d) {
   S.init = d;
+  d.equipment = (d.equipment || []).slice().sort(function (a, b) {
+    var ka = ROUTE_ORDER.indexOf(a.id), kb = ROUTE_ORDER.indexOf(b.id);
+    return (ka < 0 ? 999 : ka) - (kb < 0 ? 999 : kb);
+  });
+  S.view = lsGet('temp_view') === 'list' ? 'list' : 'map';
   if (!S.slot || d.slots.indexOf(S.slot) < 0) S.slot = d.suggestedSlot;
   S.checker = S.checker || lsGet('temp_checker');
   if (S.checker && d.people.indexOf(S.checker) < 0 && !lsGet('temp_checker_custom')) S.checker = '';
@@ -281,8 +416,13 @@ function render() {
   S.names = names;
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
+  h += '<div class="viewbar"><span class="route">動線 <b>A → B → C → D → 冰鮮魚 → 冷藏 → 備品</b></span>' +
+    '<span class="modesw"><button type="button" id="viewMap"' + (S.view === 'map' ? ' class="on"' : '') + '>地圖</button>' +
+    '<button type="button" id="viewList"' + (S.view === 'list' ? ' class="on"' : '') + '>清單</button></span></div>';
   h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
+  h += mapHtml();
   h += '<div class="progress"><span id="prog"></span><span id="progBad"></span><button type="button" id="focusGo" class="jump">連打模式</button><button type="button" id="jumpMiss" class="jump">跳到沒填的</button></div><div class="meter"><i id="meter"></i></div>';
+  h += '<div class="listwrap" id="listWrap">';
   var lastGroup = '';
   d.equipment.forEach(function (e, i) {
     if (e.group !== lastGroup) { h += '<div class="group" id="grp-' + groups.indexOf(e.group) + '">' + esc(e.group) + '</div>'; lastGroup = e.group; }
@@ -300,15 +440,14 @@ function render() {
       '</div><input class="note" data-note="' + i + '" placeholder="備註（可不填）" maxlength="100" value="' + esc(S.notes[e.id]) + '"></div>' +
       '</div>';
   });
+  h += '</div>';
   $('main').innerHTML = h;
+  document.body.classList.toggle('view-map', S.view === 'map');
   $('bar').classList.remove('hide');
   var jm = document.getElementById('jumpMiss');
   if (jm) jm.onclick = function () {
     for (var i = 0; i < S.init.equipment.length; i++) {
-      if (check(S.init.equipment[i].id).kind === 'empty') {
-        var inp = document.querySelector('[data-temp="' + i + '"]');
-        inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus(); return;
-      }
+      if (check(S.init.equipment[i].id).kind === 'empty') { padOpen(i); return; }
     }
     alert('全部都填了');
   };
@@ -327,6 +466,7 @@ function paintRow(i) {
   why.className = c.kind === 'bad' ? '' : 'hide';
   var chips = why.querySelectorAll('[data-why]');
   for (var k = 0; k < chips.length; k++) chips[k].className = (S.notes[e.id] === REASONS[k]) ? 'on' : '';
+  paintMap(i);
 }
 
 function updateBar() {
@@ -339,10 +479,21 @@ function updateBar() {
   });
   $('prog').innerHTML = '已填 <b>' + have + '</b> / ' + total + ' 台';
   $('progBad').innerHTML = bad ? '<span style="color:var(--crab);font-weight:700">異常 ' + bad + ' 台</span>' : '';
-  var groupsDone = {};
-  S.init.equipment.forEach(function (e) { var c2 = check(e.id); if (c2.kind === 'empty') groupsDone[e.group] = false; else if (!(e.group in groupsDone)) groupsDone[e.group] = true; });
+  var gstat = {};
+  S.init.equipment.forEach(function (e, ei) {
+    var st = gstat[e.group] || (gstat[e.group] = { total: 0, done: 0, bad: 0, cur: false });
+    var c2 = check(e.id); st.total++;
+    if (c2.kind !== 'empty') st.done++;
+    if (c2.kind === 'bad') st.bad++;
+    if (typeof PAD !== 'undefined' && PAD.i === ei) st.cur = true;
+  });
   var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); });
-  gnames.forEach(function (g, gi) { var b = document.getElementById('gnav' + gi); if (b) { b.className = groupsDone[g] ? 'done' : ''; b.textContent = g.replace('區','') + (groupsDone[g] ? ' ✓' : ''); } });
+  gnames.forEach(function (g, gi) {
+    var b = document.getElementById('gnav' + gi); if (!b) return;
+    var st = gstat[g];
+    b.className = st.bad ? 'bad' : (st.done === st.total ? 'done' : (st.cur ? 'cur' : ''));
+    b.textContent = g.replace('區','') + ' ' + (st.done === st.total && !st.bad ? '✓' : st.done + '/' + st.total);
+  });
   $('meter').style.width = Math.round(have / total * 100) + '%';
   var btn = $('submit');
   btn.disabled = toSend === 0;
@@ -378,9 +529,29 @@ document.addEventListener('click', function (ev) {
     var dn = document.querySelector('[data-note="' + di + '"]'); if (dn) dn.value = S.notes[did];
     saveDraft(); paintRow(di); updateBar(); return;
   }
+  if (t.id === 'viewMap' || t.id === 'viewList') {
+    S.view = t.id === 'viewMap' ? 'map' : 'list'; lsSet('temp_view', S.view); render(); return;
+  }
+  if (t.id === 'mapToggle') { S.mapCollapsed = !S.mapCollapsed; render(); return; }
+  if (t.hasAttribute('data-abnwhy')) {
+    var ae = S.init.equipment[PAD.i];
+    if (ae) {
+      var ar = REASONS[Number(t.getAttribute('data-abnwhy'))];
+      S.notes[ae.id] = S.notes[ae.id] === ar ? '' : ar; S.touched[ae.id] = true; saveDraft();
+      var an = document.querySelector('[data-note="' + PAD.i + '"]'); if (an) an.value = S.notes[ae.id];
+      paintRow(PAD.i); updateBar();
+    }
+    return;
+  }
   if (t.hasAttribute('data-gnav')) {
-    var g = document.getElementById('grp-' + t.getAttribute('data-gnav'));
-    if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); });
+    var gname = gnames2[Number(t.getAttribute('data-gnav'))];
+    var target = -1;
+    S.init.equipment.forEach(function (e, ei) {
+      if (e.group === gname && target < 0 && check(e.id).kind === 'empty') target = ei;
+    });
+    if (target < 0) S.init.equipment.forEach(function (e, ei) { if (e.group === gname && target < 0) target = ei; });
+    if (target >= 0) padOpen(target);
     return;
   }
   if (t.hasAttribute('data-why')) {
@@ -407,6 +578,9 @@ document.addEventListener('input', function (ev) {
   if (t.hasAttribute('data-temp')) {
     var i = Number(t.getAttribute('data-temp'));
     S.vals[S.init.equipment[i].id] = t.value; S.touched[S.init.equipment[i].id] = true; saveDraft(); updateBar(); clearTimeout(S._pt); S._pt = setTimeout(function () { paintRow(i); }, 600);
+  } else if (t.id === 'abnNote') {
+    var ae2 = S.init.equipment[PAD.i];
+    if (ae2) { S.notes[ae2.id] = t.value; S.touched[ae2.id] = true; saveDraft(); paintRow(PAD.i); updateBar(); }
   } else if (t.hasAttribute('data-note')) {
     var j = Number(t.getAttribute('data-note'));
     S.notes[S.init.equipment[j].id] = t.value; S.touched[S.init.equipment[j].id] = true; saveDraft(); paintRow(j); updateBar();
@@ -481,9 +655,16 @@ function padOpen(i) {
   }).join('');
   $('pad').classList.remove('hide'); document.body.classList.add('padOn');
   document.querySelectorAll('.row.cur').forEach(function (r) { r.classList.remove('cur'); });
-  var row = $('row' + i); if (row) { row.classList.add('cur'); setTimeout(function(){ var r=row.getBoundingClientRect(); var padH=$('pad').offsetHeight; var target=(window.innerHeight-padH)/2-r.height/2; window.scrollBy({top:r.top-target,behavior:'smooth'}); },60); }
+  S.init.equipment.forEach(function (_, ei) { paintMap(ei); });
+  updateBar();
+  if (S.view === 'map') {
+    var ms = $('mapSec');
+    if (ms) setTimeout(function () { window.scrollTo({ top: Math.max(0, ms.getBoundingClientRect().top + window.scrollY - 76), behavior: 'smooth' }); }, 60);
+  } else {
+    var row = $('row' + i); if (row) { row.classList.add('cur'); setTimeout(function(){ var r=row.getBoundingClientRect(); var padH=$('pad').offsetHeight; var target=(window.innerHeight-padH)/2-r.height/2; window.scrollBy({top:r.top-target,behavior:'smooth'}); },60); }
+  }
 }
-function padClose() { $('pad').classList.add('hide'); document.body.classList.remove('padOn'); PAD.i = -1; }
+function padClose() { $('pad').classList.add('hide'); document.body.classList.remove('padOn'); PAD.i = -1; if (S.init) S.init.equipment.forEach(function (_, ei) { paintMap(ei); }); updateBar(); }
 function padSet(val, sign) {
   var e = S.init.equipment[PAD.i];
   S.vals[e.id] = val; if (sign) S.signs[e.id] = sign;
@@ -496,8 +677,11 @@ function padNext() {
   paintRow(PAD.i);
   var n = PAD.i + 1;
   if (n >= S.init.equipment.length) { padClose(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return; }
-  var inp = document.querySelector('[data-temp="' + n + '"]');
-  inp.scrollIntoView({ block: 'start', behavior: 'smooth' }); window.scrollBy(0,-70); padOpen(n);
+  if (S.view !== 'map') {
+    var inp = document.querySelector('[data-temp="' + n + '"]');
+    if (inp) { inp.scrollIntoView({ block: 'start', behavior: 'smooth' }); window.scrollBy(0,-70); }
+  }
+  padOpen(n);
 }
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('button'); if (!t) return;
@@ -624,6 +808,10 @@ document.addEventListener('click',function(ev){
 });
 document.addEventListener('focusin',function(ev){
   if(ev.target.classList&&ev.target.classList.contains('note')){voiceStop();padClose();}
+});
+document.addEventListener('click', function (ev) {
+  var cell = ev.target.closest ? ev.target.closest('[data-mcell]') : null;
+  if (cell) padOpen(Number(cell.getAttribute('data-mcell')));
 });
 
 load();
