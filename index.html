@@ -83,7 +83,7 @@
   .result ul { margin: 8px 0 12px; padding-left: 20px; }
   .result li { margin-bottom: 4px; }
   .defrost { border:1px solid var(--line); background:var(--ice); color:var(--slate); border-radius:999px; padding:5px 10px; font-size:13px; font-weight:700; } .defrost.on { background:var(--navy); color:#fff; border-color:var(--navy); }
-  .gnav { position:sticky; top:0; z-index:5; display:flex; gap:6px; padding:8px 0; background:var(--ice); } .gnav button { flex:1; border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:7px 0; font-weight:700; font-size:14px; } .gnav button.done { background:#1e9e57; border-color:#1e9e57; color:#fff; }
+  .gnav { position:sticky; top:0; z-index:20; display:flex; gap:6px; padding:8px 0; background:var(--ice); } .gnav button { flex:1; border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:7px 0; font-weight:700; font-size:14px; } .gnav button.done { background:#1e9e57; border-color:#1e9e57; color:#fff; }
   .jump { margin-left:auto; border:1.5px solid var(--navy); background:var(--white); color:var(--navy); border-radius:999px; padding:4px 12px; font-weight:700; }
   .btn2 { display: block; width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); font-weight: 700; margin-top: 12px; }
   .err { background: var(--crab-soft); color: var(--crab); border-left: 4px solid var(--crab); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-weight: 700; }
@@ -528,7 +528,7 @@ function updateBar() {
     if (c2.kind === 'bad') st.bad++;
     if (typeof PAD !== 'undefined' && PAD.i === ei) st.cur = true;
   });
-  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); });
+  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); }); var gO=['A區','B區','C區','D區','冰鮮魚','冷藏','備品']; gnames.sort(function(a,b){return (gO.indexOf(a)<0?99:gO.indexOf(a))-(gO.indexOf(b)<0?99:gO.indexOf(b));});
   gnames.forEach(function (g, gi) {
     var b = document.getElementById('gnav' + gi); if (!b) return;
     var st = gstat[g];
@@ -592,7 +592,7 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (t.hasAttribute('data-gnav')) {
-    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); });
+    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); }); var gO=['A區','B區','C區','D區','冰鮮魚','冷藏','備品']; gnames2.sort(function(a,b){return (gO.indexOf(a)<0?99:gO.indexOf(a))-(gO.indexOf(b)<0?99:gO.indexOf(b));});
     var gname = gnames2[Number(t.getAttribute('data-gnav'))];
     var target = -1;
     S.init.equipment.forEach(function (e, ei) {
