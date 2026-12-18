@@ -191,7 +191,7 @@ function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { re
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 // 純 A → B → C → D → 冰鮮魚 → 冷藏 → 備品 巡檢順序（地圖與清單共用）
-var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','B3','B4','B5','B2','B1','C1','C2','C3','C4','C5','D5','D4','D3','D2','D1','冰鮮魚','冷藏2','冷藏3','冷藏1','備品'];
+var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','冷藏2','B3','B4','B5','B2','B1','C1','C2','C3','C4','C5','D5','D4','D3','D2','D1','冰鮮魚','冷藏3','冷藏1','備品'];
 var MAP_POS = {
   'A6':{x:85,y:15.5,w:13,h:11,z:'A'},'A5':{x:85,y:28,w:13,h:11,z:'A'},'A4':{x:85,y:40.5,w:13,h:11,z:'A'},
   'A3':{x:85,y:53,w:13,h:11,z:'A'},'A2':{x:85,y:65.5,w:13,h:11,z:'A'},'A1':{x:85,y:78,w:13,h:12,z:'A'},
@@ -410,12 +410,15 @@ function tempOf(id) {
 
 function eqById(id) { for (var i = 0; i < S.init.equipment.length; i++) if (S.init.equipment[i].id === id) return S.init.equipment[i]; }
 
+var RANGE_MAX = { '冰鮮魚': 12 };
+function stdLabel(e) { return RANGE_MAX[e.id] != null ? fmt(e.std) + '～+' + RANGE_MAX[e.id] : fmt(e.std); }
 function check(id) {
   var e = eqById(id); var t = tempOf(id);
   if (t === null || (!S.touched[id] && !S.orig[id])) return { kind: 'empty' };
   if (isNaN(t) || t < -60 || t > 50) return { kind: 'invalid', msg: '數字怪怪的，請再看一次' };
   var diff = Math.round((t - e.std) * 10) / 10;
-  if (diff > S.init.threshold) {
+  var thr = RANGE_MAX[id] != null ? RANGE_MAX[id] - e.std : S.init.threshold;
+  if (diff > thr) {
     var msg = '比標準高 ' + diff + ' 度，送出後會' + (S.init.mailOn ? '寄信' : '記錄並') + '通知主管';
     if (e.std <= -10 && t > 0) msg = '是「+' + Math.abs(t) + '」度嗎？凍庫通常是零下，若是零下請按左邊按鈕切成「−」。' + msg;
     return { kind: 'bad', diff: diff, msg: msg };
@@ -452,7 +455,9 @@ function render() {
   S.names = names;
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
-  h += '<div class="viewbar"><span class="route">動線 <b>A → B → C → D → 冰鮮魚 → 冷藏 → 備品</b></span>' +
+  var gOrder = ['A區','B區','C區','D區','冰鮮魚','冷藏','備品'];
+  groups.sort(function (a, b) { return (gOrder.indexOf(a) < 0 ? 99 : gOrder.indexOf(a)) - (gOrder.indexOf(b) < 0 ? 99 : gOrder.indexOf(b)); });
+  h += '<div class="viewbar"><span class="route">動線 <b>A → B（順路冷藏2）→ C → D → 冰鮮魚 → 冷藏 → 備品</b></span>' +
     '<span class="modesw"><button type="button" id="viewMap"' + (S.view === 'map' ? ' class="on"' : '') + '>地圖</button>' +
     '<button type="button" id="viewList"' + (S.view === 'list' ? ' class="on"' : '') + '>清單</button></span></div>';
   h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
@@ -464,7 +469,7 @@ function render() {
     if (e.group !== lastGroup) { h += '<div class="group" id="grp-' + groups.indexOf(e.group) + '">' + esc(e.group) + '</div>'; lastGroup = e.group; }
     var f = filled[e.id];
     h += '<div class="row" id="row' + i + '"><div class="line">' +
-      '<div class="name"><b>' + esc(e.id) + '</b><small>標準 ' + fmt(e.std) + '°C</small></div>' +
+      '<div class="name"><b>' + esc(e.id) + '</b><small>標準 ' + stdLabel(e) + '°C</small></div>' +
       '<button type="button" class="sign" data-sign="' + i + '">' + (S.signs[e.id] < 0 ? '−' : '+') + '</button>' +
       '<input class="temp" data-temp="' + i + '" readonly inputmode="none" autocomplete="off" placeholder="' + Math.abs(e.std) + '" value="' + esc(S.vals[e.id]) + '">' +
 
@@ -686,9 +691,10 @@ function padOpen(i) {
   PAD.i = i;
   var e = S.init.equipment[i];
   $('padName').textContent = e.id;
-  $('padStd').textContent = '標準 ' + fmt(e.std) + '°C'; $('padVal').textContent = S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] + '°C' : '—';
+  $('padStd').textContent = '標準 ' + stdLabel(e) + '°C'; $('padVal').textContent = S.vals[e.id] ? (S.signs[e.id] < 0 ? '−' : '+') + S.vals[e.id] + '°C' : '—';
   var base = e.std, qs = [];
-  for (var k = -3; k <= 2; k++) qs.push(base + k);
+  if (RANGE_MAX[e.id] != null) qs = [0, 2, 5, 8, 10, 12];
+  else for (var k = -3; k <= 2; k++) qs.push(base + k);
   $('padQuick').innerHTML = qs.map(function (q) { return '<button type="button" data-quick="' + q + '">' + fmt(q) + '</button>'; }).join('');
   var keys = ['7','8','9','⌫','4','5','6','除霜','1','2','3','NEXT','±','0','.','CLEAR'];
   $('padKeys').innerHTML = keys.map(function (k) {
