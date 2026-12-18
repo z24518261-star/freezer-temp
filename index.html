@@ -707,8 +707,13 @@ function padOpen(i) {
   S.init.equipment.forEach(function (_, ei) { paintMap(ei); });
   updateBar();
   if (S.view === 'map') {
-    var ms = $('mapSec');
-    if (ms) setTimeout(function () { window.scrollTo({ top: Math.max(0, ms.getBoundingClientRect().top + window.scrollY - 76), behavior: 'smooth' }); }, 60);
+    var cell = $('mc' + i);
+    if (cell) setTimeout(function () {
+      var r = cell.getBoundingClientRect();
+      var padH = $('pad').offsetHeight;
+      var target = (window.innerHeight - padH) / 2 - r.height / 2;
+      window.scrollBy({ top: r.top - target, behavior: 'smooth' });
+    }, 60);
   } else {
     var row = $('row' + i); if (row) { row.classList.add('cur'); setTimeout(function(){ var r=row.getBoundingClientRect(); var padH=$('pad').offsetHeight; var target=(window.innerHeight-padH)/2-r.height/2; window.scrollBy({top:r.top-target,behavior:'smooth'}); },60); }
   }
@@ -853,7 +858,7 @@ function voiceStop(){VOICE.want=false;if(VOICE.rec)try{VOICE.rec.stop();}catch(e
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('button'); if(!t)return;
   if(t.id==='padMic'){ VOICE.want?voiceStop():voiceStart(); return; }
-  if(t.id==='padNextBtn'){padNext();return;} if(t.id==='padPrev'){ if(PAD.i>0){var inp=document.querySelector('[data-temp="'+(PAD.i-1)+'"]');inp.scrollIntoView({block:'start'});padOpen(PAD.i-1);} return; }
+  if(t.id==='padNextBtn'){padNext();return;} if(t.id==='padPrev'){ if(PAD.i>0) padOpen(PAD.i-1); return; }
 });
 document.addEventListener('focusin',function(ev){
   if(ev.target.classList&&ev.target.classList.contains('note')){voiceStop();padClose();}
