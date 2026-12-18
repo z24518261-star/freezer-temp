@@ -158,6 +158,15 @@
   body.view-map .listwrap { display:none; }
   .gnav button.bad { background:var(--crab); border-color:var(--crab); color:#fff; }
   .gnav button.cur { border-color:#2563eb; color:#1d4ed8; background:#eff6ff; }
+  .mcell .defbadge { position:absolute; top:0; right:1px; font-size:9px; line-height:1; }
+  .otherrow { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; font-size:12px; color:var(--slate); }
+  .otherrow button { border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-weight:800; color:var(--navy); }
+  .otherrow button.bad { background:#fee2e2; border-color:#dc2626; color:#b91c1c; }
+  .otherrow button.ok { background:#dcfce7; border-color:#16a34a; color:#15803d; }
+  select.needchecker { border-color:var(--gold-deep); background:#fff8e6; box-shadow:0 0 0 3px rgba(231,188,79,.35); }
+  #pad .abnbar { max-width:612px; margin:0 auto 6px; }
+  #pad .abnnote { margin-top:8px; width:100%; height:40px; padding:0 10px; border-radius:8px; border:1px solid var(--line); font-size:15px; background:#fff; }
+  #pad .keys button.def.on { background:#bae6fd; border-color:#0284c7; color:#075985; }
 </style>
 </head>
 <body>
@@ -171,7 +180,7 @@
 </header>
 <main id="main"><div class="center">讀取中…</div></main>
 <div id="focus" class="hide"><div class="fTop"><b>連打模式</b><span id="fProg"></span><button type="button" id="fClose">回清單</button></div><div class="fMid"><div class="fName" id="fName"></div><div class="fStd" id="fStd"></div><div class="fVal" id="fVal"></div><div class="fNav"><button type="button" id="fPrev">← 上一台</button><button type="button" id="fMic">🎤 語音</button><button type="button" id="fSkip">跳過 →</button></div></div><div class="fPad"><div class="quick" id="fQuick" style="display:flex;gap:6px;max-width:612px;margin:0 auto 6px"></div><div class="keys" id="fKeys" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:612px;margin:0 auto"></div></div></div>
-<div id="pad" class="hide"><div class="padTop"><b id="padName"></b><span id="padStd"></span><span id="padVal"></span><button type="button" id="padPrev">◀</button><button type="button" id="padNextBtn">▶</button><button type="button" id="padMic">🎤</button><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
+<div id="pad" class="hide"><div class="abnbar hide" id="abnBar"><div class="abnmsg" id="abnMsg"></div><div class="chips" id="abnChips"></div><input class="abnnote" id="abnNote" placeholder="備註（可不填）" maxlength="100"></div><div class="padTop"><b id="padName"></b><span id="padStd"></span><span id="padVal"></span><button type="button" id="padPrev">◀</button><button type="button" id="padNextBtn">▶</button><button type="button" id="padMic">🎤</button><button type="button" id="padClose">收起</button></div><div class="quick" id="padQuick"></div><div class="keys" id="padKeys"></div></div>
 <div class="bar hide" id="bar"><button id="submit" type="button">送出</button></div>
 
 <script>
@@ -186,8 +195,8 @@ var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','B3','B4','B5','B2','B1','
 var MAP_POS = {
   'A6':{x:85,y:15.5,w:13,h:11,z:'A'},'A5':{x:85,y:28,w:13,h:11,z:'A'},'A4':{x:85,y:40.5,w:13,h:11,z:'A'},
   'A3':{x:85,y:53,w:13,h:11,z:'A'},'A2':{x:85,y:65.5,w:13,h:11,z:'A'},'A1':{x:85,y:78,w:13,h:12,z:'A'},
-  'C5':{x:60,y:6.5,w:10.5,h:8.5,z:'C'},'B6':{x:71.5,y:6.5,w:10.5,h:8.5,z:'B'},
-  '冷藏2':{x:60,y:16.5,w:22,h:8.5,z:'R'},
+  'C5':{x:60,y:8,w:10.5,h:9.5,z:'C'},'B6':{x:71.5,y:8,w:10.5,h:9.5,z:'B'},
+  '冷藏2':{x:60,y:18.5,w:22,h:8,z:'R'},
   'C4':{x:60,y:26.5,w:10.5,h:12,z:'C'},'B3':{x:71.5,y:26.5,w:10.5,h:12,z:'B'},
   'C3':{x:60,y:40,w:10.5,h:12,z:'C'},'B4':{x:71.5,y:40,w:10.5,h:12,z:'B'},
   'C2':{x:60,y:53.5,w:10.5,h:12,z:'C'},'B5':{x:71.5,y:53.5,w:10.5,h:12,z:'B'},
@@ -214,7 +223,12 @@ var ROUTE_PATHS = [
   {color:'#f59e0b',pts:['C5','D5','D4','D3','D1','冰鮮魚']},
   {color:'#0ea5e9',pts:['冷藏3','冷藏1','備品']}
 ];
-function zoneCode(e) { var p = MAP_POS[e.id]; return p ? p.z : 'P'; }
+function posOf(e) {
+  if (MAP_POS[e.id]) return MAP_POS[e.id];
+  var norm = String(e.id || '').replace(/[櫃庫區\s]/g, '');
+  return MAP_POS[norm] || null;
+}
+function zoneCode(e) { var p = posOf(e); return p ? p.z : 'P'; }
 function mapHtml() {
   var h = '<div class="mapsec" id="mapSec"><div class="maphead"><span>門市平面圖 · 點冰箱直接填</span>' +
     '<button type="button" id="mapToggle">' + (S.mapCollapsed ? '展開地圖' : '收合地圖') + '</button></div>';
@@ -231,16 +245,24 @@ function mapHtml() {
       h += '<polyline points="' + pts + '" fill="none" stroke="' + rp.color + '" stroke-width="0.9" stroke-opacity="0.38" stroke-dasharray="2.2,1.6" stroke-linecap="round" stroke-linejoin="round"/>';
     });
     h += '</svg>';
+    var usedPos = {}, others = [];
     S.init.equipment.forEach(function (e, i) {
-      var pos = MAP_POS[e.id]; if (!pos) return;
+      var pos = posOf(e);
+      var key = pos ? pos.x + ',' + pos.y : '';
+      if (!pos || usedPos[key]) { others.push(i); return; }
+      usedPos[key] = true;
       h += '<div class="mcell zg-' + pos.z + '" id="mc' + i + '" data-mcell="' + i + '" style="left:' + pos.x + '%;top:' + pos.y + '%;width:' + pos.w + '%;height:' + pos.h + '%">' +
-        '<span class="mstep">' + (i + 1) + '</span><div class="nm">' + esc(e.id) + '</div><div class="vl">·</div></div>';
+        '<span class="defbadge hide">❄</span><div class="nm">' + esc(e.id) + '</div><div class="vl">·</div></div>';
     });
+    if (others.length) {
+      h += '<div class="otherrow"><span>其他設備</span>' + others.map(function (i) {
+        return '<button type="button" id="mc' + i + '" data-mcell="' + i + '">' + esc(S.init.equipment[i].id) + '</button>';
+      }).join('') + '</div>';
+    }
     h += '</div><div class="maplegend"><span><i style="background:#fff"></i>未填</span><span><i style="background:#2563eb"></i>目前</span>' +
       '<span><i style="background:#dcfce7;border-color:#16a34a"></i>正常</span><span><i style="background:#fee2e2;border-color:#dc2626"></i>異常</span></div>';
   }
-  h += '<div class="abnbar hide" id="abnBar"><div class="abnmsg" id="abnMsg"></div><div class="chips" id="abnChips"></div>' +
-    '<input class="note" id="abnNote" placeholder="備註（可不填）" maxlength="100"></div></div>';
+  h += '</div>';
   return h;
 }
 function paintMap(i) {
@@ -248,16 +270,30 @@ function paintMap(i) {
   var cell = $('mc' + i);
   if (cell) {
     var c = check(e.id), tv = tempOf(e.id);
-    cell.className = 'mcell zg-' + zoneCode(e) + (c.kind === 'bad' ? ' bad' : (c.kind === 'ok' ? ' ok' : '')) + (typeof PAD !== 'undefined' && PAD.i === i ? ' cur' : '');
-    cell.querySelector('.vl').textContent = (c.kind === 'ok' || c.kind === 'bad') ? fmt(tv) : '·';
+    if (cell.tagName === 'BUTTON') {
+      cell.className = c.kind === 'bad' ? 'bad' : (c.kind === 'ok' ? 'ok' : '');
+      cell.textContent = e.id + ((c.kind === 'ok' || c.kind === 'bad') ? ' ' + fmt(tv) : '') + (S.notes[e.id] === '正在除霜' ? ' ❄' : '');
+    } else {
+      cell.className = 'mcell zg-' + zoneCode(e) + (c.kind === 'bad' ? ' bad' : (c.kind === 'ok' ? ' ok' : '')) + (typeof PAD !== 'undefined' && PAD.i === i ? ' cur' : '');
+      cell.querySelector('.vl').textContent = (c.kind === 'ok' || c.kind === 'bad') ? fmt(tv) : '·';
+      var db = cell.querySelector('.defbadge');
+      if (db) db.classList.toggle('hide', S.notes[e.id] !== '正在除霜');
+    }
   }
   paintAbnBar();
 }
+var abnTimer = null;
 function paintAbnBar() {
   var bar = $('abnBar'); if (!bar) return;
   var i = (typeof PAD !== 'undefined') ? PAD.i : -1;
   var e = i >= 0 ? S.init.equipment[i] : null;
-  if (!e || check(e.id).kind !== 'bad') { bar.classList.add('hide'); return; }
+  if (!e || check(e.id).kind !== 'bad') { clearTimeout(abnTimer); bar.classList.add('hide'); return; }
+  var digits = String(S.vals[e.id] || '').replace(/[^0-9]/g, '').length;
+  if (digits < 2 && bar.classList.contains('hide')) {
+    clearTimeout(abnTimer);
+    abnTimer = setTimeout(paintAbnBar, 600);
+    return;
+  }
   bar.classList.remove('hide');
   $('abnMsg').textContent = '⚠️ ' + e.id + ' ' + check(e.id).msg;
   $('abnChips').innerHTML = REASONS.map(function (r, k) {
@@ -407,7 +443,7 @@ function render() {
     h += '<button type="button" data-slot="' + i + '" class="' + (s === S.slot ? 'on' : '') + '">' + s +
       '<small>' + (n ? '已填 ' + n + ' 台' : '還沒填') + '</small></button>';
   });
-  h += '</div><div class="label" style="margin-top:12px">檢查員</div><select id="checker"><option value="">請選你的名字</option>';
+  h += '</div><div class="label" style="margin-top:12px">檢查員</div><select id="checker"' + (S.checker ? '' : ' class="needchecker"') + '><option value="">請選你的名字</option>';
   var names = d.people.slice();
   if (S.checker && names.indexOf(S.checker) < 0) names.push(S.checker);
   names.forEach(function (n, i) { h += '<option value="' + i + '"' + (n === S.checker ? ' selected' : '') + '>' + esc(n) + '</option>'; });
@@ -505,7 +541,14 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   if (t.hasAttribute('data-slot')) {
     S.slot = S.init.slots[Number(t.getAttribute('data-slot'))];
-    resetInputs(); render(); window.scrollTo(0, 0); return;
+    resetInputs(); render(); window.scrollTo(0, 0);
+    PAD.i = -1;
+    for (var si2 = 0; si2 < S.init.equipment.length; si2++) {
+      if (check(S.init.equipment[si2].id).kind === 'empty') { PAD.i = si2; break; }
+    }
+    S.init.equipment.forEach(function (_, ei) { paintMap(ei); });
+    updateBar();
+    return;
   }
   if (t.hasAttribute('data-step')) {
     var si = Number(t.getAttribute('data-step')); var sid = S.init.equipment[si].id;
@@ -651,7 +694,7 @@ function padOpen(i) {
   $('padKeys').innerHTML = keys.map(function (k) {
     if (k === 'NEXT') return '<button type="button" class="next" data-key="next">下一台 ↵</button>';
     if (k === 'CLEAR') return '<button type="button" data-key="clear" style="font-size:16px">清除</button>';
-    return '<button type="button" data-key="' + k + '"' + (k === '除霜' ? ' class="def"' : '') + '>' + k + '</button>';
+    return '<button type="button" data-key="' + k + '"' + (k === '除霜' ? ' class="def' + (S.notes[e.id] === '正在除霜' ? ' on' : '') + '"' : '') + '>' + (k === '除霜' ? '❄除霜' : k) + '</button>';
   }).join('');
   $('pad').classList.remove('hide'); document.body.classList.add('padOn');
   document.querySelectorAll('.row.cur').forEach(function (r) { r.classList.remove('cur'); });
@@ -780,13 +823,13 @@ document.addEventListener('click', function (ev) {
   focusSet(cur + k);
 });
 
-var VOICE={want:false,rec:null};
+var VOICE={want:false,rec:null,fails:0};
 function voiceStart(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){alert('這個瀏覽器不支援語音，換 Chrome 試試（LINE 內建瀏覽器不行）');return;}
   VOICE.want=true;
   var rec=new SR(); rec.lang='zh-TW'; rec.interimResults=false; VOICE.rec=rec;
-  rec.onresult=function(r){
+  rec.onresult=function(r){ VOICE.fails=0;
     var txt=r.results[0][0].transcript;
     if(/除霜/.test(txt)){var e=S.init.equipment[PAD.i];S.notes[e.id]='正在除霜';S.touched[e.id]=true;saveDraft();paintRow(PAD.i);updateBar();if(navigator.vibrate)navigator.vibrate(40);padNext();return;}
     if(/跳過|下一台/.test(txt)){padNext();return;}
@@ -796,7 +839,7 @@ function voiceStart(){
     if(m){var n=Number(m[2]);var sign=m[1]==='正'?1:(m[1]?-1:S.signs[S.init.equipment[PAD.i].id]);padSet(String(n),sign);if(navigator.vibrate)navigator.vibrate(40);padNext();}
   };
   rec.onend=function(){ if(VOICE.want){ try{rec.start();}catch(e){ setTimeout(voiceStart,300);} } };
-  rec.onerror=function(ev){ if(ev.error==='not-allowed'){VOICE.want=false;alert('麥克風權限被擋，請允許後再試');} };
+  rec.onerror=function(ev){ VOICE.fails++; if(ev.error==='not-allowed'||VOICE.fails>=3){voiceStop(); if(ev.error==='not-allowed')alert('麥克風權限被擋，請允許後再試'); else alert('語音連續失敗，已停止，請改手打或重新開啟');} };
   try{rec.start();}catch(e){}
   var b=$('padMic'); if(b){b.textContent='🔴';b.classList.add('micOn');}
 }
