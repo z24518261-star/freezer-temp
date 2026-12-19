@@ -55,7 +55,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 44px}
 .eq.unrecorded{background:#f4f6f8;border-style:dashed}
 .eq:active{transform:scale(.97)}
 .eq.ghost{opacity:.42;pointer-events:none}.eq.ghost b{font-size:10.5px}.eq.ghost span{display:none}
-.acMark{position:absolute;transform:translate(-50%,-50%);z-index:3;border:2px solid #9fb4c6;background:#fff;color:var(--navy);border-radius:999px;min-width:52px;height:32px;padding:0 7px;font-weight:800;font-size:12.5px;box-shadow:0 2px 7px rgba(15,43,70,.18)}
+.acMark{position:absolute;transform:translate(-50%,-50%);z-index:3;white-space:nowrap;border:2px solid #9fb4c6;background:#fff;color:var(--navy);border-radius:999px;min-width:44px;height:30px;padding:0 5px;font-weight:800;font-size:11.5px;box-shadow:0 2px 7px rgba(15,43,70,.18)}
 .acMark.ok{background:var(--ok-bg);border-color:#5da67e}.acMark.soon{background:var(--warn-bg);border-color:#c9a227}
 .acMark.overdue{background:var(--crab);border-color:var(--crab);color:#fff}.acMark.pending{background:#f59e0b;border-color:#b45309;color:#fff}
 .acMark.unrecorded{background:#fff;border-style:dashed}
@@ -112,13 +112,18 @@ const API_URL = 'https://seafood-temp.z24518261.workers.dev';
 var DEMO = /[?&]demo=1(?:&|$)/.test(location.search);
 var S = { data:null, tab:'ac', view:'map', filter:'all', pin:'', busy:false };
 var POS = {
+'外冷凍':[2,1.5,31,4.5],'外冷藏':[57,1.5,25,4.5],
 'A1':[84,72,13,11],'A2':[84,57,13,8],'A3':[84,47,13,9],'A4':[84,38,13,8],'A5':[84,25,13,9],'A6':[84,15,13,9],
 'B1':[57,87,25,6],'B2':[70,72,12,13],'B3':[70,22,12,15],'B4':[70,40,12,14],'B5':[70,56,12,14],'B6':[74,9,14,5],
 'C1':[57,72,11,13],'C2':[57,57,11,12],'C3':[57,41,11,14],'C4':[57,22,11,15],'C5':[57,9,14,5],
 'D1':[29,52,12,15],'D2':[29,36,12,14],'D3':[43,52,12,15],'D4':[43,36,12,14],'D5':[30,29,24,6],
-'冰鮮魚':[29,68,26,6],'冷藏1':[16,54,12,12],'冷藏2':[57,15,25,6],'冷藏3':[16,35,12,14],'備品':[2,50,12,16]
+'冰鮮魚':[29,68,26,6],'冷藏1':[16,54,12,12],'冷藏2':[57,15,25,6],'冷藏3':[16,35,12,14],
+'內冷凍庫':[2,9,12,12],'備品':[2,23.5,12,5],
+'廚房冷藏1':[1.5,84,6.8,7],'廚房冷藏2':[8.7,84,6.8,7]
 };
-var AC_POS = {'AC-A1':[90,77],'AC-A2':[90,63],'AC-A3':[90,51],'AC-A4':[90,34],'AC-A5':[90,20],'AC-B1':[74,5],'AC-B2':[35,5],'AC-C1':[7,41],'AC-C2':[19,82],'AC-C3':[7,82]};
+var MAP_SHORT={'廚房冷藏1':'廚冷1','廚房冷藏2':'廚冷2'};
+var AC_LABEL={'AC-B1':'Boss','AC-B2':'辦公室'};
+var AC_POS = {'AC-A1':[92.5,77],'AC-A2':[92.5,63],'AC-A3':[92.5,51],'AC-A4':[92.5,34],'AC-A5':[92.5,20],'AC-B1':[74,5],'AC-B2':[35,5],'AC-C1':[7,29],'AC-C2':[11.2,78],'AC-C3':[4.2,78]};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
@@ -150,7 +155,7 @@ function render(){
  var h='';
  if(DEMO)h+='<div class="demo">示範資料預覽：畫面上的狀態是假資料，按送出不會寫入正式紀錄。</div>';
  h+='<div class="tabs"><button type="button" data-tab="ac" class="'+(S.tab==='ac'?'on':'')+'">冷氣清洗<small>10 台 · 每月一次</small></button>'+
-    '<button type="button" data-tab="fridge" class="'+(S.tab==='fridge'?'on':'')+'">冰箱清洗<small>27 台 · 每月一次</small></button></div>';
+    '<button type="button" data-tab="fridge" class="'+(S.tab==='fridge'?'on':'')+'">冰箱清洗<small>32 台 · 每月一次</small></button></div>';
  h+='<div class="summary">'+
     '<div class="s-pending"><b>'+c.pending+'</b><span>待檢查</span></div>'+
     '<div class="s-overdue"><b>'+c.overdue+'</b><span>已逾期</span></div>'+
@@ -170,26 +175,26 @@ function render(){
 }
 function chip(v,t){return '<button type="button" class="chip'+(S.filter===v?' on':'')+'" data-filter="'+v+'">'+t+'</button>'}
 function chipView(v,t){return '<button type="button" class="chip'+(S.view===v?' on':'')+'" data-view="'+v+'">'+t+'</button>'}
-function zone(x,y,w,h,t){return '<div class="zone" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">'+t+'</div>'}
+function zone(x,y,w,h,t,top){return '<div class="zone" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'+(top?';align-items:flex-start;padding-top:3px':'')+'">'+t+'</div>'}
 function renderMap(all,show){
  var showKeys={};show.forEach(function(e){showKeys[e.type+'|'+e.id]=1});
  var h='<div class="mapWrap"><div class="map" aria-label="門市平面圖">';
- h+=zone(1,41,14,34,'加工室')+zone(16,67,12,20,'櫃台')+zone(28,94,44,5,'大門')+zone(16,2,38,6,'後區');
+ h+=zone(1,22,14,70,'加工室',1)+zone(16,67,12,20,'櫃台')+zone(28,94,44,5,'大門')+zone(16,2,38,6,'後區');
  if(S.tab==='fridge'){
    all.forEach(function(e){
      var p=POS[e.id];if(!p)return;
      var dim=showKeys[e.type+'|'+e.id]?'':' ghost';
-     h+='<button type="button" class="eq '+e.state+dim+'" data-open="'+e.type+'|'+esc(e.id)+'" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%" aria-label="'+esc(e.name)+' '+stateText(e)+'"><b>'+esc(e.id)+'</b><span>'+stateText(e)+'</span></button>';
+     h+='<button type="button" class="eq '+e.state+dim+'" data-open="'+e.type+'|'+esc(e.id)+'" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%" aria-label="'+esc(e.name)+' '+stateText(e)+'"><b>'+esc(MAP_SHORT[e.id]||e.id)+'</b><span>'+stateText(e)+'</span></button>';
    });
  }else{
    listFor('fridge').forEach(function(e){
      var p=POS[e.id];if(!p)return;
-     h+='<div class="eq ghost" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%"><b>'+esc(e.id)+'</b></div>';
+     h+='<div class="eq ghost" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%"><b>'+esc(MAP_SHORT[e.id]||e.id)+'</b></div>';
    });
    all.forEach(function(e){
      var p=AC_POS[e.id];if(!p)return;
      var dim=showKeys[e.type+'|'+e.id]?'':' ghost';
-     h+='<button type="button" class="acMark '+e.state+dim+'" data-open="'+e.type+'|'+esc(e.id)+'" style="left:'+p[0]+'%;top:'+p[1]+'%" aria-label="'+esc(e.name)+' '+stateText(e)+'">'+esc(e.id)+'</button>';
+     h+='<button type="button" class="acMark '+e.state+dim+'" data-open="'+e.type+'|'+esc(e.id)+'" style="left:'+p[0]+'%;top:'+p[1]+'%" aria-label="'+esc(e.name)+' '+stateText(e)+'">'+esc(AC_LABEL[e.id]||e.id)+'</button>';
    });
  }
  h+='</div>';
@@ -325,7 +330,7 @@ function showPin(bad){
  $('pinGo').onclick=function(){lsSet('temp_pin',$('pin').value.trim());loadData()};
 }
 function demoData(){
- var acNames=['A1 上方吊隱式冷氣','A1–A2 間直立式冷氣','A3 旁分離式冷氣','A4–A5 間直立式冷氣','A5–A6 旁分離式冷氣','後牆右側分離式冷氣（C5／B6 上方）','後牆左側分離式冷氣','左牆吊隱式冷氣（冷藏3 旁）','左下內側分離式冷氣','左下外側分離式冷氣'];
+ var acNames=['A1 上方吊隱式冷氣','A1–A2 間直立式冷氣','A3 旁分離式冷氣','A4–A5 間直立式冷氣','A5–A6 旁分離式冷氣','Boss（後牆右側分離式冷氣，C5／B6 上方）','辦公室（後牆左側分離式冷氣）','左牆吊隱式冷氣（冷藏3 旁）','左下內側分離式冷氣','左下外側分離式冷氣'];
  var acIds=['AC-A1','AC-A2','AC-A3','AC-A4','AC-A5','AC-B1','AC-B2','AC-C1','AC-C2','AC-C3'];
  var states=['ok','soon','overdue','pending','unrecorded'];
  function mk(type,id,name,i){
@@ -336,9 +341,9 @@ function demoData(){
    return e;
  }
  var eq=acNames.map(function(n,i){return mk('ac',acIds[i],n,i)});
- ['A1','A2','A3','A4','A5','A6','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','C5','D1','D2','D3','D4','D5','冰鮮魚','備品','冷藏1','冷藏2','冷藏3']
+ ['A1','A2','A3','A4','A5','A6','B1','B2','B3','B4','B5','B6','C1','C2','C3','C4','C5','D1','D2','D3','D4','D5','冰鮮魚','備品','冷藏1','冷藏2','冷藏3','外冷凍','內冷凍庫','外冷藏','廚房冷藏1','廚房冷藏2']
  .forEach(function(id,i){eq.push(mk('fridge',id,id,i+2))});
- return {version:'1.3.0',today:'2026-12-18',now:'22:36',people:['示範人員','檢查人員'],equipment:eq,
+ return {version:'1.4.0',today:'2026-12-18',now:'22:36',people:['示範人員','檢查人員'],equipment:eq,
  items:{ac:['洗濾網','擦出風口','清排水','請廠商清洗','其他'],fridge:['擦門膠條','刷洗內部','清排水孔','除霜後清潔','其他']}};
 }
 function loadData(){

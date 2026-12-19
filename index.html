@@ -83,7 +83,7 @@
   .result ul { margin: 8px 0 12px; padding-left: 20px; }
   .result li { margin-bottom: 4px; }
   .defrost { border:1px solid var(--line); background:var(--ice); color:var(--slate); border-radius:999px; padding:5px 10px; font-size:13px; font-weight:700; } .defrost.on { background:var(--navy); color:#fff; border-color:var(--navy); }
-  .gnav { position:sticky; top:0; z-index:20; display:flex; gap:6px; padding:8px 0; background:var(--ice); } .gnav button { flex:1; border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:7px 0; font-weight:700; font-size:14px; } .gnav button.done { background:#1e9e57; border-color:#1e9e57; color:#fff; }
+  .gnav { position:sticky; top:0; z-index:20; display:flex; gap:6px; padding:8px 0; background:var(--ice); } .gnav button { flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; border:1.5px solid var(--line); background:var(--white); color:var(--navy); border-radius:999px; padding:7px 2px; font-weight:700; font-size:13px; } .gnav button.done { background:#1e9e57; border-color:#1e9e57; color:#fff; }
   .jump { margin-left:auto; border:1.5px solid var(--navy); background:var(--white); color:var(--navy); border-radius:999px; padding:4px 12px; font-weight:700; }
   .btn2 { display: block; width: 100%; height: 50px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); font-weight: 700; margin-top: 12px; }
   .err { background: var(--crab-soft); color: var(--crab); border-left: 4px solid var(--crab); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-weight: 700; }
@@ -191,43 +191,51 @@ function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { re
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 // 純 A → B → C → D → 冰鮮魚 → 冷藏 → 備品 巡檢順序（地圖與清單共用）
-var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','冷藏2','B3','B4','B5','B2','B1','C1','C2','C3','C4','C5','D5','D4','D3','D2','D1','冰鮮魚','冷藏3','冷藏1','備品'];
+var ROUTE_ORDER = ['A1','A2','A3','A4','A5','A6','B6','外冷藏','冷藏2','B3','B4','B5','B2','B1','C1','C2','C3','C4','C5','外冷凍','D5','D4','D3','D2','D1','冰鮮魚','冷藏3','冷藏1','內冷凍庫','備品','廚房冷藏1','廚房冷藏2'];
+var MAP_ALIAS = {'廚冷1':'廚房冷藏1','廚冷2':'廚房冷藏2','廚房冷藏一':'廚房冷藏1','廚房冷藏二':'廚房冷藏2','內冷凍':'內冷凍庫'};
+var MAP_SHORT = {'廚房冷藏1':'廚冷1','廚房冷藏2':'廚冷2'};
 var MAP_POS = {
+  '外冷凍':{x:2,y:1.5,w:31,h:6,z:'P'},'外冷藏':{x:60,y:1.5,w:22,h:6,z:'R'},
   'A6':{x:85,y:15.5,w:13,h:11,z:'A'},'A5':{x:85,y:28,w:13,h:11,z:'A'},'A4':{x:85,y:40.5,w:13,h:11,z:'A'},
   'A3':{x:85,y:53,w:13,h:11,z:'A'},'A2':{x:85,y:65.5,w:13,h:11,z:'A'},'A1':{x:85,y:78,w:13,h:12,z:'A'},
-  'C5':{x:60,y:8,w:10.5,h:9.5,z:'C'},'B6':{x:71.5,y:8,w:10.5,h:9.5,z:'B'},
-  '冷藏2':{x:60,y:18.5,w:22,h:8,z:'R'},
-  'C4':{x:60,y:26.5,w:10.5,h:12,z:'C'},'B3':{x:71.5,y:26.5,w:10.5,h:12,z:'B'},
-  'C3':{x:60,y:40,w:10.5,h:12,z:'C'},'B4':{x:71.5,y:40,w:10.5,h:12,z:'B'},
-  'C2':{x:60,y:53.5,w:10.5,h:12,z:'C'},'B5':{x:71.5,y:53.5,w:10.5,h:12,z:'B'},
-  'C1':{x:60,y:67,w:10.5,h:12,z:'C'},'B2':{x:71.5,y:67,w:10.5,h:12,z:'B'},
-  'B1':{x:60,y:80.5,w:22,h:9,z:'B'},
+  'C5':{x:60,y:11,w:10.5,h:8.5,z:'C'},'B6':{x:71.5,y:11,w:10.5,h:8.5,z:'B'},
+  '冷藏2':{x:60,y:20.5,w:22,h:7.5,z:'R'},
+  'C4':{x:60,y:28.5,w:10.5,h:11,z:'C'},'B3':{x:71.5,y:28.5,w:10.5,h:11,z:'B'},
+  'C3':{x:60,y:41,w:10.5,h:11,z:'C'},'B4':{x:71.5,y:41,w:10.5,h:11,z:'B'},
+  'C2':{x:60,y:53.5,w:10.5,h:11,z:'C'},'B5':{x:71.5,y:53.5,w:10.5,h:11,z:'B'},
+  'C1':{x:60,y:66,w:10.5,h:11,z:'C'},'B2':{x:71.5,y:66,w:10.5,h:11,z:'B'},
+  'B1':{x:60,y:78.5,w:22,h:8.5,z:'B'},
   'D5':{x:35,y:24,w:22,h:8.5,z:'D'},
   'D2':{x:35,y:34,w:10.5,h:12.5,z:'D'},'D4':{x:46.5,y:34,w:10.5,h:12.5,z:'D'},
   'D1':{x:35,y:48,w:10.5,h:12.5,z:'D'},'D3':{x:46.5,y:48,w:10.5,h:12.5,z:'D'},
   '冰鮮魚':{x:35,y:62,w:22,h:9.5,z:'F'},
   '冷藏3':{x:19,y:29,w:13,h:14.5,z:'R'},'冷藏1':{x:19,y:47.5,w:13,h:14.5,z:'R'},
-  '備品':{x:2,y:47,w:14,h:18,z:'P'}
+  '內冷凍庫':{x:2,y:9,w:14,h:10.5,z:'P'},
+  '備品':{x:2,y:24,w:14,h:6,z:'P'},
+  '廚房冷藏1':{x:1.5,y:82,w:7.3,h:8.5,z:'R'},'廚房冷藏2':{x:9.3,y:82,w:7.3,h:8.5,z:'R'}
 };
 var ZONE_BOXES = [
   {cls:'z-A',tag:'A 區',x:84,y:9.5,w:15,h:82},
-  {cls:'z-BC',tag:'C 區 ｜ B 區',x:58.8,y:1.5,w:24.4,h:89.5},
+  {cls:'z-BC',tag:'C 區 ｜ B 區',x:58.8,y:8,w:24.4,h:80},
   {cls:'z-D',tag:'D 區',x:33.8,y:18.5,w:24.4,h:54.5},
   {cls:'z-L',tag:'冷藏',x:18,y:23.5,w:14.8,h:40.5},
-  {cls:'z-W',tag:'加工室',x:1,y:41,w:16,h:34}
+  {cls:'z-W',tag:'加工室',x:1,y:20.5,w:16,h:70.5}
 ];
 var ROUTE_PATHS = [
   {color:'#3b82f6',pts:['A1','A6']},
   {color:'#6366f1',pts:['A6','B6','B3','B2','B1']},
   {color:'#14b8a6',pts:['B1','C1','C5']},
   {color:'#f59e0b',pts:['C5','D5','D4','D3','D1','冰鮮魚']},
-  {color:'#0ea5e9',pts:['冷藏3','冷藏1','備品']}
+  {color:'#0ea5e9',pts:['冷藏3','冷藏1','內冷凍庫','備品','廚房冷藏1','廚房冷藏2']}
 ];
 function posOf(e) {
   if (MAP_POS[e.id]) return MAP_POS[e.id];
-  var norm = String(e.id || '').replace(/[櫃庫區\s]/g, '');
-  return MAP_POS[norm] || null;
+  var raw = String(e.id || '').trim();
+  if (MAP_ALIAS[raw]) return MAP_POS[MAP_ALIAS[raw]];
+  var norm = raw.replace(/[櫃庫區\s]/g, '');
+  return MAP_POS[MAP_ALIAS[norm] || norm] || null;
 }
+function routeKey(id) { return MAP_ALIAS[String(id || '').trim()] || id; }
 function zoneCode(e) { var p = posOf(e); return p ? p.z : 'P'; }
 function mapHtml() {
   var h = '<div class="mapsec" id="mapSec"><div class="maphead"><span>門市平面圖 · 點冰箱直接填</span>' +
@@ -252,7 +260,7 @@ function mapHtml() {
       if (!pos || usedPos[key]) { others.push(i); return; }
       usedPos[key] = true;
       h += '<div class="mcell zg-' + pos.z + '" id="mc' + i + '" data-mcell="' + i + '" style="left:' + pos.x + '%;top:' + pos.y + '%;width:' + pos.w + '%;height:' + pos.h + '%">' +
-        '<span class="defbadge hide">❄</span><div class="nm">' + esc(e.id) + '</div><div class="vl">·</div></div>';
+        '<span class="defbadge hide">❄</span><div class="nm">' + esc(MAP_SHORT[e.id] || e.id) + '</div><div class="vl">·</div></div>';
     });
     if (others.length) {
       h += '<div class="otherrow"><span>其他設備</span>' + others.map(function (i) {
@@ -318,7 +326,7 @@ $('toStats').href = 'stats.html';
 function applyInit(d) {
   S.init = d;
   d.equipment = (d.equipment || []).slice().sort(function (a, b) {
-    var ka = ROUTE_ORDER.indexOf(a.id), kb = ROUTE_ORDER.indexOf(b.id);
+    var ka = ROUTE_ORDER.indexOf(routeKey(a.id)), kb = ROUTE_ORDER.indexOf(routeKey(b.id));
     return (ka < 0 ? 999 : ka) - (kb < 0 ? 999 : kb);
   });
   S.view = lsGet('temp_view') === 'list' ? 'list' : 'map';
@@ -455,9 +463,9 @@ function render() {
   S.names = names;
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
-  var gOrder = ['A','B','C','D','冰鮮魚','冷藏','備品'];
+  var gOrder = ['A','B','冷藏','C','D','冰鮮魚','備品'];
   groups.sort(function (a, b) { return (gOrder.indexOf(String(a).replace('區','').trim()) < 0 ? 99 : gOrder.indexOf(String(a).replace('區','').trim())) - (gOrder.indexOf(String(b).replace('區','').trim()) < 0 ? 99 : gOrder.indexOf(String(b).replace('區','').trim())); });
-  h += '<div class="viewbar"><span class="route">動線 <b>A → B（順路冷藏2）→ C → D → 冰鮮魚 → 冷藏 → 備品</b></span>' +
+  h += '<div class="viewbar"><span class="route">動線 <b>A → B（外冷藏・冷藏2）→ C → 外冷凍 → D → 冰鮮魚 → 冷藏 → 內冷凍庫 → 備品 → 廚冷</b></span>' +
     '<span class="modesw"><button type="button" id="viewMap"' + (S.view === 'map' ? ' class="on"' : '') + '>地圖</button>' +
     '<button type="button" id="viewList"' + (S.view === 'list' ? ' class="on"' : '') + '>清單</button></span></div>';
   h += '<div class="gnav">' + groups.map(function (g, gi) { return '<button type="button" data-gnav="' + gi + '" id="gnav' + gi + '">' + esc(g.replace('區','')) + '</button>'; }).join('') + '</div>';
@@ -528,7 +536,7 @@ function updateBar() {
     if (c2.kind === 'bad') st.bad++;
     if (typeof PAD !== 'undefined' && PAD.i === ei) st.cur = true;
   });
-  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); }); var gO=['A','B','C','D','冰鮮魚','冷藏','備品']; gnames.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
+  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); }); var gO=['A','B','冷藏','C','D','冰鮮魚','備品']; gnames.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
   gnames.forEach(function (g, gi) {
     var b = document.getElementById('gnav' + gi); if (!b) return;
     var st = gstat[g];
@@ -537,8 +545,8 @@ function updateBar() {
   });
   $('meter').style.width = Math.round(have / total * 100) + '%';
   var btn = $('submit');
-  btn.disabled = toSend === 0;
-  btn.textContent = toSend ? '送出 ' + toSend + ' 台（' + S.slot + '）' : '填好溫度後送出';
+  btn.disabled = toSend === 0 || !S.checker;
+  btn.textContent = !toSend ? '填好溫度後送出' : (!S.checker ? '請先選擇巡檢人' : '送出 ' + toSend + ' 台（' + S.slot + '）');
 }
 
 document.addEventListener('click', function (ev) {
@@ -592,7 +600,7 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (t.hasAttribute('data-gnav')) {
-    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); }); var gO=['A','B','C','D','冰鮮魚','冷藏','備品']; gnames2.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
+    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); }); var gO=['A','B','冷藏','C','D','冰鮮魚','備品']; gnames2.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
     var gname = gnames2[Number(t.getAttribute('data-gnav'))];
     var target = -1;
     S.init.equipment.forEach(function (e, ei) {
@@ -633,7 +641,7 @@ document.addEventListener('input', function (ev) {
     var j = Number(t.getAttribute('data-note'));
     S.notes[S.init.equipment[j].id] = t.value; S.touched[S.init.equipment[j].id] = true; saveDraft(); paintRow(j); updateBar();
   } else if (t.id === 'otherName') {
-    S.checker = t.value.trim(); lsSet('temp_checker', S.checker); lsSet('temp_checker_custom', '1');
+    S.checker = t.value.trim(); lsSet('temp_checker', S.checker); lsSet('temp_checker_custom', '1'); updateBar();
   }
 });
 
@@ -645,6 +653,7 @@ document.addEventListener('change', function (ev) {
   S.checker = v === '' ? '' : S.names[Number(v)];
   lsSet('temp_checker', S.checker);
   lsSet('temp_checker_custom', S.init.people.indexOf(S.checker) < 0 ? '1' : '');
+  updateBar();
 });
 
 $('submit').onclick = function () {
@@ -792,7 +801,7 @@ function focusSet(val, sign) {
   paintRow(FOCUS.i); updateBar(); focusRender();
 }
 function focusNext() {
-  if (FOCUS.i + 1 >= S.init.equipment.length) { focusClose(); alert('27 台都走完了，確認後按送出'); return; }
+  if (FOCUS.i + 1 >= S.init.equipment.length) { focusClose(); alert(S.init.equipment.length + ' 台都走完了，確認後按送出'); return; }
   FOCUS.i++; focusRender();
 }
 function focusClose() { $('focus').classList.add('hide'); if (FOCUS.rec) { try { FOCUS.rec.stop(); } catch (e) {} FOCUS.rec = null; } }
