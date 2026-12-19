@@ -455,8 +455,8 @@ function render() {
   S.names = names;
 
   var groups = []; d.equipment.forEach(function (e) { if (groups.indexOf(e.group) < 0) groups.push(e.group); });
-  var gOrder = ['A區','B區','C區','D區','冰鮮魚','冷藏','備品'];
-  groups.sort(function (a, b) { return (gOrder.indexOf(a) < 0 ? 99 : gOrder.indexOf(a)) - (gOrder.indexOf(b) < 0 ? 99 : gOrder.indexOf(b)); });
+  var gOrder = ['A','B','C','D','冰鮮魚','冷藏','備品'];
+  groups.sort(function (a, b) { return (gOrder.indexOf(String(a).replace('區','').trim()) < 0 ? 99 : gOrder.indexOf(String(a).replace('區','').trim())) - (gOrder.indexOf(String(b).replace('區','').trim()) < 0 ? 99 : gOrder.indexOf(String(b).replace('區','').trim())); });
   h += '<div class="viewbar"><span class="route">動線 <b>A → B（順路冷藏2）→ C → D → 冰鮮魚 → 冷藏 → 備品</b></span>' +
     '<span class="modesw"><button type="button" id="viewMap"' + (S.view === 'map' ? ' class="on"' : '') + '>地圖</button>' +
     '<button type="button" id="viewList"' + (S.view === 'list' ? ' class="on"' : '') + '>清單</button></span></div>';
@@ -528,7 +528,7 @@ function updateBar() {
     if (c2.kind === 'bad') st.bad++;
     if (typeof PAD !== 'undefined' && PAD.i === ei) st.cur = true;
   });
-  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); }); var gO=['A區','B區','C區','D區','冰鮮魚','冷藏','備品']; gnames.sort(function(a,b){return (gO.indexOf(a)<0?99:gO.indexOf(a))-(gO.indexOf(b)<0?99:gO.indexOf(b));});
+  var gnames = []; S.init.equipment.forEach(function (e) { if (gnames.indexOf(e.group) < 0) gnames.push(e.group); }); var gO=['A','B','C','D','冰鮮魚','冷藏','備品']; gnames.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
   gnames.forEach(function (g, gi) {
     var b = document.getElementById('gnav' + gi); if (!b) return;
     var st = gstat[g];
@@ -592,7 +592,7 @@ document.addEventListener('click', function (ev) {
     return;
   }
   if (t.hasAttribute('data-gnav')) {
-    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); }); var gO=['A區','B區','C區','D區','冰鮮魚','冷藏','備品']; gnames2.sort(function(a,b){return (gO.indexOf(a)<0?99:gO.indexOf(a))-(gO.indexOf(b)<0?99:gO.indexOf(b));});
+    var gnames2 = []; S.init.equipment.forEach(function (e) { if (gnames2.indexOf(e.group) < 0) gnames2.push(e.group); }); var gO=['A','B','C','D','冰鮮魚','冷藏','備品']; gnames2.sort(function(a,b){return (gO.indexOf(String(a).replace('區','').trim())<0?99:gO.indexOf(String(a).replace('區','').trim()))-(gO.indexOf(String(b).replace('區','').trim())<0?99:gO.indexOf(String(b).replace('區','').trim()));});
     var gname = gnames2[Number(t.getAttribute('data-gnav'))];
     var target = -1;
     S.init.equipment.forEach(function (e, ei) {
